@@ -38,3 +38,8 @@ Uygulama `http://localhost:3000` adresinde açılır.
 - **E-posta:** `sinefil@sinekesif.com`
 - **Şifre:** `demo1234`
 - **Rol:** `ADMIN` (`/admin` paneline erişebilir)
+
+## Vercel ile Kalıcı Canlı Yayın
+1. [Vercel Import](https://vercel.com/new/import?s=https://github.com/vhfatihersoy-droid/-sinekesif) üzerinden projeyi içe aktarın ve **Deploy**'a tıklayın.
+2. İlk kurulumda veritabanı bağlamasanız bile site yerleşik 90 filmlik vitrinle anında açılır.
+3. Kalıcı kullanıcı/yorum kayıtları ve 16.000+ IMDb senkronizasyonu için Vercel **Storage → Neon Postgres** eklemeniz yeterlidir (`scripts/vercel-build.mjs` PostgreSQL'i otomatik algılar ve şemayı kurar).

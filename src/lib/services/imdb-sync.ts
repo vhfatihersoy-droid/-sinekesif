@@ -131,6 +131,55 @@ interface ParsedImdbMovie {
 async function flushBatch(batch: ParsedImdbMovie[]): Promise<void> {
   if (batch.length === 0) return;
 
+  const dbUrl = (process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL || "").trim();
+  const isPostgres = dbUrl.startsWith("postgres://") || dbUrl.startsWith("postgresql://");
+
+  if (isPostgres) {
+    const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 7);
+    await prisma.$transaction(
+      batch.map((m) =>
+        prisma.movieCache.upsert({
+          where: { imdbId: m.imdbId },
+          create: {
+            id: m.id,
+            imdbId: m.imdbId,
+            title: m.title,
+            originalTitle: m.originalTitle,
+            overview: m.overview,
+            releaseYear: m.releaseYear,
+            runtime: m.runtime,
+            posterUrl: "",
+            backdropUrl: "",
+            genresJson: m.genresJson,
+            providersJson: "[]",
+            castJson: "[]",
+            director: "IMDb Kayıtlı",
+            trailersJson: "[]",
+            imdbRating: m.imdbRating,
+            imdbVotes: m.imdbVotes,
+            tmdbRating: m.tmdbRating,
+            communityRating: 0,
+            commentCount: 0,
+            popularity: m.popularity,
+            moodTagsJson: m.moodTagsJson,
+            audienceJson: m.audienceJson,
+            similarIdsJson: "[]",
+            dataSource: "IMDB_DATASET",
+            expiresAt,
+          },
+          update: {
+            imdbRating: m.imdbRating,
+            imdbVotes: m.imdbVotes,
+            popularity: m.popularity,
+            cachedAt: new Date(),
+            expiresAt,
+          },
+        })
+      )
+    );
+    return;
+  }
+
   const nowIso = new Date().toISOString();
   const expiresIso = new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString();
 
