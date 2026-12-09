@@ -64,7 +64,7 @@ export function HeroBanner({ movies }: HeroBannerProps) {
         <div className="lg:col-span-8 space-y-5">
           <div className="inline-flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-xs font-semibold text-rose-300">
-              Öne Çıkan Seçki • {activeIdx + 1}/{count}
+              {movie.releaseYear} Öne Çıkan Seçki • {activeIdx + 1}/{count}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#F5C518]/15 px-3 py-1 text-xs font-bold text-[#F5C518] ring-1 ring-[#F5C518]/40">
               <Star className="h-3.5 w-3.5 fill-[#F5C518]" />

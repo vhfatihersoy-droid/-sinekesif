@@ -56,6 +56,15 @@ const QUICK_PICKS = [
   },
 ];
 
+function pickRandomSubset<T>(items: T[], count: number): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, count);
+}
+
 export default async function HomePage({ searchParams }: HomePageProps) {
   const sp = await searchParams;
   const getStr = (key: string) => {
@@ -83,9 +92,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     ])
   );
 
+  const latestYearAgg = await prisma.movieCache.aggregate({
+    where: { posterUrl: { not: "" }, imdbVotes: { gte: 10000 } },
+    _max: { releaseYear: true },
+  });
+  const latestYear = latestYearAgg._max.releaseYear ?? 2026;
+
   const [
     initialResult,
-    featuredResult,
+    featuredPoolResult,
     topImdbResult,
     trending2026Result,
     communityTopResult,
@@ -105,11 +120,18 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       page,
       limit: 16,
     }),
-    queryMovies({ sort: "popular", limit: 5, onlyWithPoster: true }),
+    queryMovies({
+      yearFrom: latestYear,
+      yearTo: latestYear,
+      sort: "imdb_desc",
+      minVotes: 10000,
+      limit: 30,
+      onlyWithPoster: true,
+    }),
     queryMovies({ sort: "imdb_desc", limit: 10, onlyWithPoster: true, minVotes: 50000 }),
     queryMovies({
-      yearFrom: 2026,
-      yearTo: 2026,
+      yearFrom: latestYear,
+      yearTo: latestYear,
       sort: "popular",
       limit: 12,
       onlyWithPoster: true,
@@ -134,6 +156,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     }),
   ]);
 
+  const featuredMovies = pickRandomSubset(featuredPoolResult.items, 5);
+
   const editorialMap = new Map(editorialRows.map((r) => [r.id, mapCacheToDTO(r)]));
 
   // Günün Filmi (takvim gününe göre Top 10 içinden döngüsel seçim)
@@ -141,7 +165,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const movieOfTheDay =
     topImdbResult.items.length > 0
       ? topImdbResult.items[dayOfYear % topImdbResult.items.length]
-      : featuredResult.items[0] ?? null;
+      : featuredMovies[0] ?? null;
 
   const collectionsWithPosters = featuredCollections.map((col) => {
     const items = col.movieIds
@@ -187,8 +211,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <div className="space-y-12">
-      {/* Çoklu Slayt Sinematik Hero */}
-      <HeroBanner movies={featuredResult.items} />
+      {/* Çoklu Slayt Sinematik Hero (Son Yılın En Yüksek Puanlılarından Her Yenilemede Rastgele Seçki) */}
+      <HeroBanner movies={featuredMovies} />
 
       {/* Hızlı Keşif Kısayolları */}
       <section className="flex flex-wrap items-center gap-2.5">
@@ -210,15 +234,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         })}
       </section>
 
-      {/* IMDb Top 10 Yatay Sinema Şeridi */}
-      <TopImdbRow movies={topImdbResult.items} />
-
-      {/* 2026'nın En Çok Konuşulanları Yatay Vitrini */}
+      {/* Son Yılın En Çok Konuşulanları Yatay Vitrini */}
       <HorizontalMovieRail
-        title="2026'nın En Çok Konuşulanları"
+        title={`${latestYear}'nın En Çok Konuşulanları`}
         subtitle="Bu yılın en çok oy alan, öne çıkan güncel yapımları"
         movies={trending2026Result.items}
-        href="/?yearFrom=2026&yearTo=2026&sort=popular#kesfet"
+        href={`/?yearFrom=${latestYear}&yearTo=${latestYear}&sort=popular#kesfet`}
         icon="flame"
       />
 
@@ -251,6 +272,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           initialTotalPages={initialResult.totalPages}
         />
       </Suspense>
+
+      {/* IMDb Zirvesindeki İlk 10 Film (Sayfa En Altında) */}
+      <TopImdbRow movies={topImdbResult.items} />
     </div>
   );
 }
