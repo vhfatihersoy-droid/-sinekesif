@@ -123,34 +123,47 @@ export async function ensureCatalogPopulated(): Promise<void> {
   }
 }
 
-function getOrderBy(sort: SortOption): Prisma.MovieCacheOrderByWithRelationInput[] {
-  switch (sort) {
-    case "imdb_asc":
-      return [{ imdbRating: "asc" }, { imdbVotes: "desc" }];
-    case "community_desc":
-      return [{ communityRating: "desc" }, { imdbRating: "desc" }];
-    case "newest":
-      return [{ releaseYear: "desc" }, { imdbVotes: "desc" }, { imdbRating: "desc" }];
-    case "oldest":
-      return [{ releaseYear: "asc" }, { imdbVotes: "desc" }];
-    case "popular":
-      return [{ popularity: "desc" }, { imdbVotes: "desc" }];
-    case "most_commented":
-      return [{ commentCount: "desc" }, { imdbVotes: "desc" }];
-    case "runtime_asc":
-      return [{ runtime: "asc" }, { imdbRating: "desc" }];
-    case "runtime_desc":
-      return [{ runtime: "desc" }, { imdbRating: "desc" }];
-    case "imdb_desc":
-    default:
-      return [{ imdbRating: "desc" }, { imdbVotes: "desc" }];
+function getOrderBy(
+  sort: SortOption,
+  prioritizeNewest = true
+): Prisma.MovieCacheOrderByWithRelationInput[] {
+  const byCriteria = ((): Prisma.MovieCacheOrderByWithRelationInput[] => {
+    switch (sort) {
+      case "imdb_asc":
+        return [{ imdbRating: "asc" }, { imdbVotes: "desc" }];
+      case "community_desc":
+        return [{ communityRating: "desc" }, { imdbRating: "desc" }, { imdbVotes: "desc" }];
+      case "newest":
+        return [{ releaseYear: "desc" }, { imdbVotes: "desc" }, { imdbRating: "desc" }];
+      case "oldest":
+        return [{ releaseYear: "asc" }, { imdbVotes: "desc" }];
+      case "popular":
+        return [{ popularity: "desc" }, { imdbVotes: "desc" }];
+      case "most_commented":
+        return [{ commentCount: "desc" }, { imdbVotes: "desc" }];
+      case "runtime_asc":
+        return [{ runtime: "asc" }, { imdbRating: "desc" }];
+      case "runtime_desc":
+        return [{ runtime: "desc" }, { imdbRating: "desc" }];
+      case "imdb_desc":
+      default:
+        return [{ imdbRating: "desc" }, { imdbVotes: "desc" }];
+    }
+  })();
+
+  // "En Eski" ve "En Yeni" dışındaki tüm sıralamalarda kendi düzeni içinde en son yıl ilk sırada gelir
+  if (prioritizeNewest && sort !== "oldest" && sort !== "newest") {
+    return [{ releaseYear: "desc" }, ...byCriteria];
   }
+
+  return byCriteria;
 }
 
 export interface ExtendedMovieQueryParams extends MovieFilterParams {
   minVotes?: number;
   onlyWithPoster?: boolean;
   includeIncomplete?: boolean;
+  prioritizeNewest?: boolean;
 }
 
 /**
@@ -245,7 +258,7 @@ export async function queryMovies(params: ExtendedMovieQueryParams): Promise<{
     prisma.movieCache.count({ where }),
     prisma.movieCache.findMany({
       where,
-      orderBy: getOrderBy(sort),
+      orderBy: getOrderBy(sort, params.prioritizeNewest ?? true),
       skip: (page - 1) * limit,
       take: limit,
     }),
@@ -291,6 +304,7 @@ export async function searchMoviesLive(query: string): Promise<MovieDTO[]> {
     limit: 8,
     sort: "popular",
     minVotes: 0,
+    prioritizeNewest: false,
   });
   return items;
 }

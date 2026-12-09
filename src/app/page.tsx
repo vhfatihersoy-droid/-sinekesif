@@ -128,7 +128,13 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       limit: 30,
       onlyWithPoster: true,
     }),
-    queryMovies({ sort: "imdb_desc", limit: 10, onlyWithPoster: true, minVotes: 50000 }),
+    queryMovies({
+      sort: "imdb_desc",
+      limit: 10,
+      onlyWithPoster: true,
+      minVotes: 50000,
+      prioritizeNewest: false,
+    }),
     queryMovies({
       yearFrom: latestYear,
       yearTo: latestYear,
