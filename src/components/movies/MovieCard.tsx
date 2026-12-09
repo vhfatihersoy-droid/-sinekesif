@@ -62,25 +62,16 @@ export function MovieCard({ movie }: MovieCardProps) {
           )}
         </button>
 
-        {/* Hover Fragman / Detay Butonu */}
+        {/* Hover Fragman Butonu (kayıtlı değilse açıldığında otomatik bulunur) */}
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-[#121218] via-black/70 to-transparent p-3 pt-10 opacity-95 transition sm:opacity-0 sm:group-hover:opacity-100">
-          {movie.trailers.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => openTrailer(movie)}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-rose-600/95 px-3 py-2 text-xs font-semibold text-white shadow-lg transition hover:bg-rose-500"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              Fragman İzle
-            </button>
-          ) : (
-            <Link
-              href={`/film/${movie.id}`}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/25"
-            >
-              Detay &amp; Yorumlar
-            </Link>
-          )}
+          <button
+            type="button"
+            onClick={() => openTrailer(movie)}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-rose-600/95 px-3 py-2 text-xs font-semibold text-white shadow-lg transition hover:bg-rose-500"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+            Fragman İzle
+          </button>
         </div>
       </div>
 

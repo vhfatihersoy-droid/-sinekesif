@@ -276,6 +276,7 @@ export default async function MovieDetailPage({ params }: PageProps) {
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <InlineTrailerPlayer
+            movieId={movie.id}
             title={movie.title}
             originalTitle={movie.originalTitle}
             releaseYear={movie.releaseYear}

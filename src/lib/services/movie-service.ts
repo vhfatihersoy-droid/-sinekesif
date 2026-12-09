@@ -10,6 +10,7 @@ import {
 } from "@/lib/services/tmdb";
 import { fetchOmdbScores, hasOmdbKey } from "@/lib/services/omdb";
 import { enrichSingleMovieById } from "@/lib/services/wikidata-enrich";
+import { resolveAndCacheMovieTrailers } from "@/lib/services/trailer-resolver";
 import type {
   CastMember,
   MovieDTO,
@@ -336,7 +337,17 @@ export async function getMovieById(id: number): Promise<MovieDTO | null> {
 
   const isExpired = cached ? cached.expiresAt.getTime() < Date.now() : true;
   if (cached && (!isExpired || !tmdbEnabled || cached.dataSource === "IMDB_DATASET")) {
-    return mapCacheToDTO(cached);
+    const dto = mapCacheToDTO(cached);
+    if (dto.trailers.length === 0) {
+      const resolved = await resolveAndCacheMovieTrailers(cached.id).catch(() => []);
+      if (resolved.length > 0) {
+        dto.trailers = resolved;
+        if (!dto.backdropUrl) {
+          dto.backdropUrl = `https://i.ytimg.com/vi/${resolved[0].key}/hqdefault.jpg`;
+        }
+      }
+    }
+    return dto;
   }
 
   if (tmdbEnabled && id < 1_000_000_000) {

@@ -34,29 +34,16 @@ export function MovieDetailActions({ movie }: { movie: MovieDTO }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3 pt-2">
-      {movie.trailers.length > 0 ? (
-        <button
-          type="button"
-          onClick={() => openTrailer(movie)}
-          className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-900/40 transition hover:bg-rose-500"
-        >
-          <Play className="h-4 w-4 fill-current" />
-          Fragmanı İzle ({movie.trailers.length})
-        </button>
-      ) : (
-        <a
-          href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
-            `${movie.title} ${movie.releaseYear} türkçe fragman`
-          )}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-900/40 transition hover:bg-rose-500"
-        >
-          <Play className="h-4 w-4 fill-current" />
-          YouTube&apos;da Fragman Ara
-          <ExternalLink className="h-3.5 w-3.5" />
-        </a>
-      )}
+      <button
+        type="button"
+        onClick={() => openTrailer(movie)}
+        className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-900/40 transition hover:bg-rose-500"
+      >
+        <Play className="h-4 w-4 fill-current" />
+        {movie.trailers.length > 0
+          ? `Fragmanı İzle (${movie.trailers.length})`
+          : "Fragmanı İzle"}
+      </button>
 
       {movie.imdbId && (
         <a
