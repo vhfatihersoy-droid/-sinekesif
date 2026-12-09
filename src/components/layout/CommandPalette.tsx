@@ -94,7 +94,7 @@ export function CommandPalette() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="16.984 film arasında ara veya bir sayfaya atla..."
+            placeholder="Tüm film arşivinde ara veya bir sayfaya atla..."
             className="flex-1 bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none"
           />
           <button

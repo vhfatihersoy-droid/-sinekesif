@@ -164,8 +164,12 @@ export function EditorialShowcase({
                     {movieOfTheDay.title}
                   </Link>
                   <p className="text-xs text-zinc-400">
-                    {movieOfTheDay.releaseYear} • {formatRuntime(movieOfTheDay.runtime)} •{" "}
-                    {movieOfTheDay.director}
+                    {movieOfTheDay.releaseYear} • {formatRuntime(movieOfTheDay.runtime)}
+                    {movieOfTheDay.director &&
+                    movieOfTheDay.director !== "IMDb Kayıtlı" &&
+                    movieOfTheDay.director !== "Bilinmiyor"
+                      ? ` • ${movieOfTheDay.director}`
+                      : ""}
                   </p>
                   <p className="text-xs leading-relaxed text-zinc-300 line-clamp-4">
                     {movieOfTheDay.overview}
@@ -175,16 +179,14 @@ export function EditorialShowcase({
             </div>
 
             <div className="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-4">
-              {movieOfTheDay.trailers.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => openTrailer(movieOfTheDay)}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-rose-500"
-                >
-                  <Play className="h-3.5 w-3.5 fill-current" />
-                  Fragmanı İzle
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => openTrailer(movieOfTheDay)}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-rose-500"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" />
+                Fragmanı İzle
+              </button>
               <Link
                 href={`/film/${movieOfTheDay.id}`}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-zinc-100 transition hover:bg-white/10"

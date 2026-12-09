@@ -87,16 +87,14 @@ export function TopImdbRow({ movies }: { movies: MovieDTO[] }) {
                   {movie.imdbRating.toFixed(1)}
                 </div>
 
-                {movie.trailers.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => openTrailer(movie)}
-                    title="Fragman İzle"
-                    className="absolute bottom-2.5 right-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-rose-600/95 text-white shadow-lg opacity-0 transition group-hover:opacity-100 hover:bg-rose-500"
-                  >
-                    <Play className="h-4 w-4 fill-current ml-0.5" />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => openTrailer(movie)}
+                  title="Fragman İzle"
+                  className="absolute bottom-2.5 right-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-rose-600/95 text-white shadow-lg opacity-0 transition group-hover:opacity-100 hover:bg-rose-500"
+                >
+                  <Play className="h-4 w-4 fill-current ml-0.5" />
+                </button>
               </div>
 
               <div className="p-3">

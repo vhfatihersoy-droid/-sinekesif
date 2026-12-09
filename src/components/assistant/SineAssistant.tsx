@@ -220,16 +220,14 @@ export function SineAssistant() {
                               {pick.movie.releaseYear} • {formatRuntime(pick.movie.runtime)}
                             </span>
                             <div className="flex items-center gap-1.5">
-                              {pick.movie.trailers.length > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={() => openTrailer(pick.movie)}
-                                  className="inline-flex items-center gap-1 rounded-md bg-rose-600/90 px-2 py-1 font-semibold text-white hover:bg-rose-500"
-                                >
-                                  <Play className="h-2.5 w-2.5 fill-current" />
-                                  Fragman
-                                </button>
-                              )}
+                              <button
+                                type="button"
+                                onClick={() => openTrailer(pick.movie)}
+                                className="inline-flex items-center gap-1 rounded-md bg-rose-600/90 px-2 py-1 font-semibold text-white hover:bg-rose-500"
+                              >
+                                <Play className="h-2.5 w-2.5 fill-current" />
+                                Fragman
+                              </button>
                               <Link
                                 href={`/film/${pick.movie.id}`}
                                 onClick={() => setOpen(false)}

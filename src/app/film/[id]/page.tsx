@@ -197,9 +197,13 @@ export default async function MovieDetailPage({ params }: PageProps) {
                   <Clock className="h-4 w-4 text-amber-400" />
                   {formatRuntime(movie.runtime)}
                 </span>
-                <span>
-                  Yönetmen: <strong className="text-white">{movie.director}</strong>
-                </span>
+                {movie.director &&
+                  movie.director !== "IMDb Kayıtlı" &&
+                  movie.director !== "Bilinmiyor" && (
+                    <span>
+                      Yönetmen: <strong className="text-white">{movie.director}</strong>
+                    </span>
+                  )}
               </div>
 
               <p className="max-w-3xl text-sm leading-relaxed text-zinc-200 sm:text-base">

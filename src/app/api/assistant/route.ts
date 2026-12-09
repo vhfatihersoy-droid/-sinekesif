@@ -28,8 +28,8 @@ function isTurkishMovie(movie: MovieDTO): boolean {
   if (TURKISH_COLLECTION_IDS.has(movie.id)) return true;
   const directorLower = movie.director.toLocaleLowerCase("tr-TR");
   if (TURKISH_DIRECTORS.some((d) => directorLower.includes(d))) return true;
-  // Orijinal başlık Türkçe'ye özgü harfler (ğ, ı, ş, İ, Ş, Ğ) içeriyorsa yerli yapım adayıdır
-  return /[ğışĞİŞ]/.test(movie.originalTitle);
+  // Yönetmen adı Türkçe'ye özgü harfler (ğ, ı, ş, İ, Ş, Ğ) içeriyorsa yerli yapımdır
+  return /[ğışĞİŞ]/.test(movie.director);
 }
 
 const assistantSchema = z.object({

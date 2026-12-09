@@ -82,8 +82,14 @@ export function HeroBanner({ movies }: HeroBannerProps) {
                 <Clock className="h-3.5 w-3.5 text-zinc-400" />
                 {formatRuntime(movie.runtime)}
               </span>
-              <span className="text-zinc-600">•</span>
-              <span>Yönetmen: {movie.director}</span>
+              {movie.director &&
+                movie.director !== "IMDb Kayıtlı" &&
+                movie.director !== "Bilinmiyor" && (
+                  <>
+                    <span className="text-zinc-600">•</span>
+                    <span>Yönetmen: {movie.director}</span>
+                  </>
+                )}
             </p>
           </div>
 

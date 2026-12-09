@@ -18,8 +18,8 @@ interface HomePageProps {
 
 const QUICK_PICKS = [
   {
-    label: "Son 10 Yıl (2016–2026)",
-    href: "/?yearFrom=2016&yearTo=2026&sort=newest#kesfet",
+    label: "Son Yıllar (2015–2026)",
+    href: "/?yearFrom=2015&yearTo=2026&sort=newest#kesfet",
     icon: Calendar,
     tone: "text-amber-200 border-amber-400/40 bg-amber-500/15 hover:bg-amber-500/25",
   },
@@ -49,7 +49,7 @@ const QUICK_PICKS = [
   },
   {
     label: "Türk Sineması",
-    href: "/?q=Ceylan#kesfet",
+    href: "/koleksiyonlar/turk-sinemasi-odullu-secki",
     icon: Clapperboard,
     tone: "text-emerald-300 border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20",
   },

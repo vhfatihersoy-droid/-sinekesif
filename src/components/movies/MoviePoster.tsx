@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Film } from "lucide-react";
 
 interface MoviePosterProps {
@@ -18,6 +18,10 @@ export function MoviePoster({
   className = "",
 }: MoviePosterProps) {
   const [failed, setFailed] = useState(!src);
+
+  useEffect(() => {
+    setFailed(!src);
+  }, [src]);
 
   if (failed) {
     return (

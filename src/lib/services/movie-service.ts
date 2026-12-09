@@ -331,7 +331,19 @@ export async function getMovieById(id: number): Promise<MovieDTO | null> {
     const wikidataOk = await enrichSingleMovieById(cached.id).catch(() => false);
     if (wikidataOk) {
       const refreshed = await prisma.movieCache.findUnique({ where: { id: cached.id } });
-      if (refreshed) return mapCacheToDTO(refreshed);
+      if (refreshed) {
+        const dto = mapCacheToDTO(refreshed);
+        if (dto.trailers.length === 0) {
+          const resolved = await resolveAndCacheMovieTrailers(refreshed.id).catch(() => []);
+          if (resolved.length > 0) {
+            dto.trailers = resolved;
+            if (!dto.backdropUrl) {
+              dto.backdropUrl = `https://i.ytimg.com/vi/${resolved[0].key}/hqdefault.jpg`;
+            }
+          }
+        }
+        return dto;
+      }
     }
   }
 
