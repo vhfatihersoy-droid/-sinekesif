@@ -16,6 +16,8 @@ import {
   ShieldCheck,
   Layers,
   BookOpen,
+  Scale,
+  Gamepad2,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import type { MovieDTO } from "@/types/movie";
@@ -85,6 +87,8 @@ export function Navbar() {
   const navLinks = [
     { href: "/", label: "Keşfet" },
     { href: "/koleksiyonlar", label: "Koleksiyonlar", icon: Layers },
+    { href: "/karsilastir", label: "Karşılaştır", icon: Scale },
+    { href: "/quiz", label: "SineQuiz", icon: Gamepad2 },
     { href: "/rehber", label: "Rehber", icon: BookOpen },
     { href: "/ne-izlesem", label: "Ne İzlesem?", icon: Sparkles },
     { href: "/listelerim", label: "Listelerim", icon: Bookmark },
@@ -124,9 +128,9 @@ export function Navbar() {
               }}
               onFocus={() => results.length > 0 && setDropdownOpen(true)}
               placeholder="Film, yönetmen veya oyuncu ara..."
-              className="w-full rounded-xl border border-white/10 bg-[#121218] py-2 pl-10 pr-9 text-sm text-zinc-100 placeholder:text-zinc-500 transition focus:border-amber-400/60 focus:outline-none focus:ring-2 focus:ring-amber-400/20"
+              className="w-full rounded-xl border border-white/10 bg-[#121218] py-2 pl-10 pr-16 text-sm text-zinc-100 placeholder:text-zinc-500 transition focus:border-amber-400/60 focus:outline-none focus:ring-2 focus:ring-amber-400/20"
             />
-            {query && (
+            {query ? (
               <button
                 type="button"
                 onClick={() => {
@@ -137,6 +141,10 @@ export function Navbar() {
               >
                 <X className="h-4 w-4" />
               </button>
+            ) : (
+              <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400">
+                ⌘K
+              </kbd>
             )}
           </form>
 

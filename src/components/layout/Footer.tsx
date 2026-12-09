@@ -19,6 +19,12 @@ export function Footer() {
           <Link href="/koleksiyonlar" className="hover:text-white transition">
             Koleksiyonlar
           </Link>
+          <Link href="/karsilastir" className="hover:text-white transition">
+            Karşılaştır
+          </Link>
+          <Link href="/quiz" className="hover:text-white transition">
+            SineQuiz
+          </Link>
           <Link href="/rehber" className="hover:text-white transition">
             Sinema Rehberi
           </Link>

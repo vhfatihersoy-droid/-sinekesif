@@ -1,12 +1,34 @@
 "use client";
 
 import React from "react";
-import { Play, Bookmark, BookmarkCheck, CheckCircle2, Heart, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import {
+  Play,
+  Bookmark,
+  BookmarkCheck,
+  CheckCircle2,
+  Heart,
+  ExternalLink,
+  Scale,
+  Share2,
+} from "lucide-react";
 import type { MovieDTO } from "@/types/movie";
 import { useApp } from "@/components/providers/AppProvider";
 
 export function MovieDetailActions({ movie }: { movie: MovieDTO }) {
-  const { openTrailer, toggleMovieList, isInList } = useApp();
+  const { openTrailer, toggleMovieList, isInList, showToast } = useApp();
+
+  const handleShare = async () => {
+    const url = `${window.location.origin}/film/${movie.id}`;
+    try {
+      await navigator.clipboard.writeText(
+        `${movie.title} (${movie.releaseYear}) — IMDb ${movie.imdbRating.toFixed(1)} | ${url}`
+      );
+      showToast("Film bağlantısı panoya kopyalandı!", "success");
+    } catch {
+      showToast(url, "info");
+    }
+  };
 
   const inWatchlist = isInList(movie.id, "WATCHLIST");
   const isWatched = isInList(movie.id, "WATCHED");
@@ -91,6 +113,24 @@ export function MovieDetailActions({ movie }: { movie: MovieDTO }) {
       >
         <Heart className={`h-4 w-4 ${isFavorite ? "fill-rose-400" : ""}`} />
         {isFavorite ? "Favorilerimde" : "Favori"}
+      </button>
+
+      <Link
+        href={`/karsilastir?a=${movie.id}`}
+        className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-zinc-100 transition hover:border-amber-400/50 hover:bg-white/10"
+      >
+        <Scale className="h-4 w-4 text-amber-400" />
+        Karşılaştır
+      </Link>
+
+      <button
+        type="button"
+        onClick={() => void handleShare()}
+        className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-zinc-100 transition hover:bg-white/10"
+        title="Bağlantıyı Paylaş"
+      >
+        <Share2 className="h-4 w-4" />
+        Paylaş
       </button>
     </div>
   );

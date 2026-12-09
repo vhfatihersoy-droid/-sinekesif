@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ListType, MovieDTO, SessionUser } from "@/types/movie";
 import { TrailerModal } from "@/components/movies/TrailerModal";
 import { SineAssistant } from "@/components/assistant/SineAssistant";
+import { CommandPalette } from "@/components/layout/CommandPalette";
 
 interface ToastMessage {
   id: number;
@@ -173,6 +174,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       )}
 
       <SineAssistant />
+      <CommandPalette />
 
       {/* Bildirim Toastları */}
       <div className="fixed bottom-20 right-5 z-50 flex flex-col gap-2 pointer-events-none">

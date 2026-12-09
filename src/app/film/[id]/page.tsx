@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
-import { getMovieById, getSimilarMovies } from "@/lib/services/movie-service";
+import { getMovieById, getSimilarMovies, mapCacheToDTO } from "@/lib/services/movie-service";
 import { formatRuntime, formatVotes } from "@/lib/utils";
 import { MoviePoster } from "@/components/movies/MoviePoster";
 import { MovieDetailActions } from "@/components/movies/MovieDetailActions";
@@ -60,10 +60,23 @@ export default async function MovieDetailPage({ params }: PageProps) {
   const movie = await getMovieById(movieId);
   if (!movie) notFound();
 
-  const [similarMovies, sessionUser] = await Promise.all([
+  const [similarMovies, sessionUser, directorRows] = await Promise.all([
     getSimilarMovies(movie),
     getSessionUser(),
+    movie.director && movie.director !== "IMDb Kayıtlı" && movie.director !== "Bilinmiyor"
+      ? prisma.movieCache.findMany({
+          where: {
+            director: movie.director,
+            id: { not: movie.id },
+            posterUrl: { not: "" },
+          },
+          orderBy: { imdbRating: "desc" },
+          take: 4,
+        })
+      : Promise.resolve([]),
   ]);
+
+  const directorMovies = directorRows.map(mapCacheToDTO);
 
   const rootComments = await prisma.comment.findMany({
     where: { movieId: movie.id, parentId: null, isHidden: false },
@@ -363,6 +376,29 @@ export default async function MovieDetailPage({ params }: PageProps) {
 
       {/* Yorumlar ve Değerlendirmeler */}
       <CommentSection movieId={movie.id} initialComments={initialComments} />
+
+      {/* Yönetmenin Diğer Filmleri */}
+      {directorMovies.length > 0 && (
+        <section className="space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-xl font-extrabold text-white">
+              <Award className="h-5 w-5 text-rose-500" />
+              {movie.director} Yönetmenliğindeki Diğer Filmler
+            </h2>
+            <Link
+              href={`/?q=${encodeURIComponent(movie.director)}#kesfet`}
+              className="text-xs font-semibold text-amber-400 hover:text-amber-300"
+            >
+              Tümünü Gör →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {directorMovies.map((dm) => (
+              <MovieCard key={`dir-${dm.id}`} movie={dm} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Benzer Film Önerileri */}
       {similarMovies.length > 0 && (
