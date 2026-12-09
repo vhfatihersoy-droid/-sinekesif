@@ -8,9 +8,16 @@ const SESSION_COOKIE = "sinekesif_session";
 const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 gün
 
 function getSecretKey(): Uint8Array {
-  const secret =
-    process.env.AUTH_SECRET || "sinekesif-dev-secret-key-degistir-2026-guvenli";
-  return new TextEncoder().encode(secret);
+  const envSecret = process.env.AUTH_SECRET?.trim();
+  if (envSecret && envSecret.length >= 16) {
+    return new TextEncoder().encode(envSecret);
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "AUTH_SECRET ortam değişkeni üretim ortamında en az 16 karakter olacak şekilde tanımlanmalıdır."
+    );
+  }
+  return new TextEncoder().encode("sinekesif-dev-secret-key-degistir-2026-guvenli");
 }
 
 export async function hashPassword(password: string): Promise<string> {

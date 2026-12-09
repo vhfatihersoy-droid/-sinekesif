@@ -1,8 +1,36 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
+import { EDITORIAL_COLLECTIONS } from "@/lib/collections";
 import { ensureCatalogPopulated, mapCacheToDTO } from "@/lib/services/movie-service";
 import type { MovieDTO } from "@/types/movie";
+
+const TURKISH_COLLECTION_IDS = new Set(
+  EDITORIAL_COLLECTIONS.find((c) => c.slug === "turk-sinemasi-odullu-secki")?.movieIds ?? []
+);
+
+const TURKISH_DIRECTORS = [
+  "nuri bilge ceylan",
+  "emin alper",
+  "zeki demirkubuz",
+  "semih kaplanoğlu",
+  "fatih akın",
+  "yavuz turgul",
+  "çağan ırmak",
+  "ferzan özpetek",
+  "tolga karaçelik",
+  "mehmet ada öztekin",
+  "can ulkay",
+  "selman nacar",
+];
+
+function isTurkishMovie(movie: MovieDTO): boolean {
+  if (TURKISH_COLLECTION_IDS.has(movie.id)) return true;
+  const directorLower = movie.director.toLocaleLowerCase("tr-TR");
+  if (TURKISH_DIRECTORS.some((d) => directorLower.includes(d))) return true;
+  // Orijinal başlık Türkçe'ye özgü harfler (ğ, ı, ş, İ, Ş, Ğ) içeriyorsa yerli yapım adayıdır
+  return /[ğışĞİŞ]/.test(movie.originalTitle);
+}
 
 const assistantSchema = z.object({
   message: z.string().trim().min(2, "Lütfen ne izlemek istediğini kısaca yaz.").max(400),
@@ -132,7 +160,13 @@ export async function POST(request: Request) {
         }
 
         // Yönetmen veya oyuncu doğrudan geçtiyse
-        if (text.includes(movie.director.toLocaleLowerCase("tr-TR").split(" ").pop() ?? "___")) {
+        const directorLast = movie.director.toLocaleLowerCase("tr-TR").split(" ").pop() ?? "";
+        if (
+          directorLast.length > 3 &&
+          movie.director !== "IMDb Kayıtlı" &&
+          movie.director !== "Bilinmiyor" &&
+          text.includes(directorLast)
+        ) {
           score += 50;
           reasons.push(`${movie.director} yönetmenliğinde`);
         }
@@ -196,7 +230,7 @@ export async function POST(request: Request) {
           score += 12;
         }
 
-        if (wantsTurkish && (movie.director.includes("Ceylan") || movie.originalTitle === movie.title)) {
+        if (wantsTurkish && isTurkishMovie(movie)) {
           score += 55;
           reasons.push("Türk sinemasının ödüllü başyapıtlarından");
         }

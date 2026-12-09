@@ -67,6 +67,14 @@ export async function POST(request: Request) {
 
     const { movieId, listType } = parsed.data;
 
+    const movieExists = await prisma.movieCache.findUnique({
+      where: { id: movieId },
+      select: { id: true },
+    });
+    if (!movieExists) {
+      return NextResponse.json({ error: "Film bulunamadı." }, { status: 404 });
+    }
+
     const existing = await prisma.userMovieList.findUnique({
       where: {
         userId_movieId_listType: { userId: user.id, movieId, listType },

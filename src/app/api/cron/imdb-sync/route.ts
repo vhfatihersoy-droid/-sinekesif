@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getApiSetting } from "@/lib/services/settings";
 import {
@@ -9,9 +10,13 @@ function isAuthorized(request: Request): boolean {
   const expected = (process.env.CRON_SECRET ?? "").trim();
   if (!expected) return false;
   const authHeader = request.headers.get("authorization") ?? "";
-  const url = new URL(request.url);
-  const querySecret = url.searchParams.get("secret") ?? "";
-  return authHeader === `Bearer ${expected}` || querySecret === expected;
+  const prefix = "Bearer ";
+  if (!authHeader.startsWith(prefix)) return false;
+  const provided = authHeader.slice(prefix.length).trim();
+  const a = Buffer.from(provided, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
 }
 
 async function handleCronSync(request: Request) {

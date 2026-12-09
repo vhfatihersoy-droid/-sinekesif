@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { MOCK_MOVIES } from "../src/lib/services/mock-movies";
@@ -51,8 +52,14 @@ async function main() {
     });
   }
 
-  // Demo kullanıcılar
-  const passwordHash = await bcrypt.hash("demo1234", 10);
+  // Demo kullanıcılar — üretimde ENABLE_DEMO_ADMIN="true" verilmedikçe bilinen şifreli ADMIN açılmaz
+  const allowDemoAdmin =
+    process.env.NODE_ENV !== "production" ||
+    process.env.ENABLE_DEMO_ADMIN === "true";
+  const demoPassword = allowDemoAdmin
+    ? "demo1234"
+    : crypto.randomBytes(24).toString("hex");
+  const passwordHash = await bcrypt.hash(demoPassword, 10);
 
   const demoUser = await prisma.user.upsert({
     where: { email: "sinefil@sinekesif.com" },
@@ -60,11 +67,9 @@ async function main() {
       email: "sinefil@sinekesif.com",
       username: "SinefilElif",
       passwordHash,
-      role: "ADMIN",
+      role: allowDemoAdmin ? "ADMIN" : "USER",
     },
-    update: {
-      role: "ADMIN",
-    },
+    update: allowDemoAdmin ? { role: "ADMIN" } : {},
   });
 
   const secondUser = await prisma.user.upsert({

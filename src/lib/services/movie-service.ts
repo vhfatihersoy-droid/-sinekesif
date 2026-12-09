@@ -1,5 +1,5 @@
 import type { MovieCache, Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { isPostgresDatabase, prisma } from "@/lib/db";
 import { safeJsonParse } from "@/lib/utils";
 import { MOCK_MOVIES } from "@/lib/services/mock-movies";
 import {
@@ -221,13 +221,18 @@ export async function queryMovies(params: ExtendedMovieQueryParams): Promise<{
 
   if (params.q && params.q.trim().length > 0) {
     const needle = params.q.trim();
+    const containsFilter = (
+      isPostgresDatabase()
+        ? { contains: needle, mode: "insensitive" }
+        : { contains: needle }
+    ) as Prisma.StringFilter;
     andClauses.push({
       OR: [
-        { title: { contains: needle } },
-        { originalTitle: { contains: needle } },
-        { director: { contains: needle } },
-        { castJson: { contains: needle } },
-        { imdbId: { contains: needle } },
+        { title: containsFilter },
+        { originalTitle: containsFilter },
+        { director: containsFilter },
+        { castJson: containsFilter },
+        { imdbId: containsFilter },
       ],
     });
   }

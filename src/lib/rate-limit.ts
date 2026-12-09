@@ -3,6 +3,16 @@ interface RateEntry {
 }
 
 const store = new Map<string, RateEntry>();
+const MAX_STORE_ENTRIES = 1000;
+
+function pruneStaleEntries(now: number, maxAgeMs: number) {
+  if (store.size <= MAX_STORE_ENTRIES) return;
+  for (const [k, v] of store.entries()) {
+    if (v.timestamps.length === 0 || now - v.timestamps[v.timestamps.length - 1] >= maxAgeMs) {
+      store.delete(k);
+    }
+  }
+}
 
 /**
  * Basit kayan pencereli (sliding window) bellek içi rate limiter.
@@ -13,6 +23,7 @@ export function checkRateLimit(
   windowMs: number
 ): { allowed: boolean; retryAfterSec: number } {
   const now = Date.now();
+  pruneStaleEntries(now, windowMs);
   const entry = store.get(key) ?? { timestamps: [] };
   entry.timestamps = entry.timestamps.filter((t) => now - t < windowMs);
 

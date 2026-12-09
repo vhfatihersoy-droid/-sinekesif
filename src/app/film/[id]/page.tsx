@@ -1,4 +1,4 @@
-import React from "react";
+import React, { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -29,13 +29,15 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
+const getCachedMovieById = cache(async (movieId: number) => getMovieById(movieId));
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
   const movieId = parseInt(id, 10);
   if (!Number.isFinite(movieId)) {
     return { title: "Film Bulunamadı" };
   }
-  const movie = await getMovieById(movieId);
+  const movie = await getCachedMovieById(movieId);
   if (!movie) {
     return { title: "Film Bulunamadı" };
   }
@@ -57,7 +59,7 @@ export default async function MovieDetailPage({ params }: PageProps) {
   const movieId = parseInt(id, 10);
   if (!Number.isFinite(movieId)) notFound();
 
-  const movie = await getMovieById(movieId);
+  const movie = await getCachedMovieById(movieId);
   if (!movie) notFound();
 
   const [similarMovies, sessionUser, directorRows] = await Promise.all([

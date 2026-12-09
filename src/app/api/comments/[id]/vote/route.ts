@@ -33,35 +33,40 @@ export async function POST(
       return NextResponse.json({ error: "Yorum bulunamadı." }, { status: 404 });
     }
 
-    const existing = await prisma.commentVote.findUnique({
-      where: { commentId_userId: { commentId, userId: user.id } },
+    const result = await prisma.$transaction(async (tx) => {
+      const existing = await tx.commentVote.findUnique({
+        where: { commentId_userId: { commentId, userId: user.id } },
+      });
+
+      if (existing) {
+        await tx.commentVote.delete({ where: { id: existing.id } });
+        const current = await tx.comment.findUnique({
+          where: { id: commentId },
+          select: { upvotesCount: true },
+        });
+        const updated = await tx.comment.update({
+          where: { id: commentId },
+          data:
+            current && current.upvotesCount > 0
+              ? { upvotesCount: { decrement: 1 } }
+              : { upvotesCount: 0 },
+          select: { upvotesCount: true },
+        });
+        return { upvoted: false, upvotesCount: updated.upvotesCount };
+      } else {
+        await tx.commentVote.create({
+          data: { commentId, userId: user.id },
+        });
+        const updated = await tx.comment.update({
+          where: { id: commentId },
+          data: { upvotesCount: { increment: 1 } },
+          select: { upvotesCount: true },
+        });
+        return { upvoted: true, upvotesCount: updated.upvotesCount };
+      }
     });
 
-    if (existing) {
-      await prisma.commentVote.delete({ where: { id: existing.id } });
-      const updated = await prisma.comment.update({
-        where: { id: commentId },
-        data: { upvotesCount: Math.max(0, comment.upvotesCount - 1) },
-        select: { upvotesCount: true },
-      });
-      return NextResponse.json({
-        upvoted: false,
-        upvotesCount: updated.upvotesCount,
-      });
-    } else {
-      await prisma.commentVote.create({
-        data: { commentId, userId: user.id },
-      });
-      const updated = await prisma.comment.update({
-        where: { id: commentId },
-        data: { upvotesCount: comment.upvotesCount + 1 },
-        select: { upvotesCount: true },
-      });
-      return NextResponse.json({
-        upvoted: true,
-        upvotesCount: updated.upvotesCount,
-      });
-    }
+    return NextResponse.json(result);
   } catch (error) {
     console.error("POST /api/comments/[id]/vote error:", error);
     return NextResponse.json(

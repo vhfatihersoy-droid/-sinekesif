@@ -6,6 +6,18 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
+export function isPostgresDatabase(): boolean {
+  const configured = (
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    ""
+  ).trim();
+  return (
+    configured.startsWith("postgres://") ||
+    configured.startsWith("postgresql://")
+  );
+}
+
 function resolveDatabaseUrl(): string | undefined {
   const configured = (
     process.env.DATABASE_URL ||
@@ -13,10 +25,7 @@ function resolveDatabaseUrl(): string | undefined {
     ""
   ).trim();
 
-  if (
-    configured.startsWith("postgres://") ||
-    configured.startsWith("postgresql://")
-  ) {
+  if (isPostgresDatabase()) {
     return configured;
   }
 
