@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-[#09090B] text-zinc-100 antialiased selection:bg-rose-600/40 selection:text-white;
+    background-image:
+      radial-gradient(ellipse 80% 40% at 50% -10%, rgba(225, 29, 72, 0.14), transparent),
+      radial-gradient(ellipse 50% 30% at 85% 10%, rgba(245, 197, 24, 0.08), transparent);
+    background-attachment: fixed;
+  }
+}
+
+/* Özel kaydırma çubuğu */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #272734;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f52;
+}
+
+/* Range slider stili */
+input[type="range"] {
+  accent-color: #f5c518;
+}

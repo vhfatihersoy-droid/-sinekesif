@@ -1,0 +1,320 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Clapperboard,
+  Search,
+  Sparkles,
+  Bookmark,
+  LogOut,
+  User as UserIcon,
+  Star,
+  X,
+  Menu,
+  ShieldCheck,
+} from "lucide-react";
+import { useApp } from "@/components/providers/AppProvider";
+import type { MovieDTO } from "@/types/movie";
+import { MoviePoster } from "@/components/movies/MoviePoster";
+
+export function Navbar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, logout } = useApp();
+
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<MovieDTO[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  // Debounce anlık arama
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setResults([]);
+      setSearching(false);
+      return;
+    }
+
+    setSearching(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/movies/search?q=${encodeURIComponent(trimmed)}`
+        );
+        if (res.ok) {
+          const data = (await res.json()) as { items?: MovieDTO[] };
+          setResults(data.items ?? []);
+          setDropdownOpen(true);
+        }
+      } catch {
+        setResults([]);
+      } finally {
+        setSearching(false);
+      }
+    }, 280);
+
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  // Dışarı tıklayınca arama listesini kapat
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, []);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (query.trim()) {
+      setDropdownOpen(false);
+      router.push(`/?q=${encodeURIComponent(query.trim())}#kesfet`);
+    }
+  };
+
+  const navLinks = [
+    { href: "/", label: "Keşfet" },
+    { href: "/ne-izlesem", label: "Ne İzlesem?", icon: Sparkles },
+    { href: "/listelerim", label: "Listelerim", icon: Bookmark },
+    ...(user?.role === "ADMIN"
+      ? [{ href: "/admin", label: "Yönetim", icon: ShieldCheck }]
+      : []),
+  ];
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09090B]/85 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 shadow-lg shadow-rose-900/30 transition group-hover:scale-105">
+            <Clapperboard className="h-5 w-5 text-white" />
+          </div>
+          <div className="leading-tight">
+            <span className="text-lg font-extrabold tracking-tight text-white">
+              Sine<span className="text-amber-400">Keşif</span>
+            </span>
+            <p className="hidden text-[10px] font-medium uppercase tracking-widest text-zinc-400 sm:block">
+              Film &amp; Fragman Rehberi
+            </p>
+          </div>
+        </Link>
+
+        {/* Anlık Arama Çubuğu */}
+        <div ref={searchRef} className="relative flex-1 max-w-md hidden md:block">
+          <form onSubmit={handleSearchSubmit} className="relative">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setDropdownOpen(true);
+              }}
+              onFocus={() => results.length > 0 && setDropdownOpen(true)}
+              placeholder="Film, yönetmen veya oyuncu ara..."
+              className="w-full rounded-xl border border-white/10 bg-[#121218] py-2 pl-10 pr-9 text-sm text-zinc-100 placeholder:text-zinc-500 transition focus:border-amber-400/60 focus:outline-none focus:ring-2 focus:ring-amber-400/20"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setResults([]);
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </form>
+
+          {/* Anlık Sonuçlar Dropdown */}
+          {dropdownOpen && query.trim().length >= 2 && (
+            <div className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-2xl border border-white/15 bg-[#121218] shadow-2xl">
+              {searching ? (
+                <div className="p-4 text-center text-xs text-zinc-400">
+                  Aranıyor...
+                </div>
+              ) : results.length === 0 ? (
+                <div className="p-4 text-center text-xs text-zinc-400">
+                  &ldquo;{query}&rdquo; için eşleşen film bulunamadı.
+                </div>
+              ) : (
+                <div className="divide-y divide-white/5 max-h-96 overflow-y-auto">
+                  {results.map((m) => (
+                    <Link
+                      key={m.id}
+                      href={`/film/${m.id}`}
+                      onClick={() => setDropdownOpen(false)}
+                      className="flex items-center gap-3 p-2.5 transition hover:bg-white/5"
+                    >
+                      <MoviePoster
+                        src={m.posterUrl}
+                        alt={m.title}
+                        year={m.releaseYear}
+                        className="h-14 w-10 shrink-0 rounded-md object-cover"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-white">
+                          {m.title}
+                        </p>
+                        <p className="truncate text-xs text-zinc-400">
+                          {m.releaseYear} • {m.director}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 rounded-md bg-amber-400/15 px-2 py-0.5 text-xs font-bold text-amber-400">
+                        <Star className="h-3 w-3 fill-amber-400" />
+                        {m.imdbRating.toFixed(1)}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Masaüstü Navigasyon & Kullanıcı */}
+        <nav className="hidden lg:flex items-center gap-1">
+          {navLinks.map((link) => {
+            const Icon = link.icon;
+            const active = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition ${
+                  active
+                    ? "bg-white/10 text-white"
+                    : "text-zinc-300 hover:bg-white/5 hover:text-white"
+                }`}
+              >
+                {Icon && <Icon className="h-4 w-4 text-amber-400" />}
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="hidden lg:flex items-center gap-2">
+          {user ? (
+            <div className="flex items-center gap-2">
+              <Link
+                href={`/profil/${encodeURIComponent(user.username)}`}
+                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-sm font-medium text-zinc-100 hover:bg-white/10"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-600 text-xs font-bold text-white">
+                  {user.username.slice(0, 1).toUpperCase()}
+                </span>
+                {user.username}
+              </Link>
+              <button
+                onClick={logout}
+                title="Çıkış Yap"
+                className="rounded-xl border border-white/10 p-2 text-zinc-400 transition hover:bg-white/10 hover:text-rose-400"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <>
+              <Link
+                href="/giris"
+                className="rounded-xl px-3.5 py-2 text-sm font-medium text-zinc-300 transition hover:bg-white/5 hover:text-white"
+              >
+                Giriş Yap
+              </Link>
+              <Link
+                href="/kayit"
+                className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-rose-900/30 transition hover:bg-rose-500"
+              >
+                Üye Ol
+              </Link>
+            </>
+          )}
+        </div>
+
+        {/* Mobil Menü Butonu */}
+        <button
+          onClick={() => setMobileMenuOpen((v) => !v)}
+          className="rounded-xl border border-white/10 p-2 text-zinc-300 lg:hidden"
+          aria-label="Menüyü Aç"
+        >
+          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </div>
+
+      {/* Mobil Açılır Menü */}
+      {mobileMenuOpen && (
+        <div className="border-t border-white/10 bg-[#0d0d12] px-4 py-4 lg:hidden space-y-3">
+          <form onSubmit={handleSearchSubmit} className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Film, yönetmen veya oyuncu ara..."
+              className="w-full rounded-xl border border-white/10 bg-[#121218] py-2 pl-9 pr-4 text-sm text-zinc-100"
+            />
+          </form>
+          <div className="flex flex-col gap-1">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-xl px-3 py-2 text-sm font-medium text-zinc-200 hover:bg-white/5"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 border-t border-white/10 pt-3">
+            {user ? (
+              <div className="flex w-full items-center justify-between">
+                <span className="inline-flex items-center gap-2 text-sm text-zinc-200">
+                  <UserIcon className="h-4 w-4 text-amber-400" />
+                  {user.username}
+                </span>
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    void logout();
+                  }}
+                  className="rounded-lg bg-white/10 px-3 py-1.5 text-xs text-rose-300"
+                >
+                  Çıkış Yap
+                </button>
+              </div>
+            ) : (
+              <>
+                <Link
+                  href="/giris"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 rounded-xl border border-white/10 py-2 text-center text-sm font-medium text-zinc-200"
+                >
+                  Giriş Yap
+                </Link>
+                <Link
+                  href="/kayit"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 rounded-xl bg-rose-600 py-2 text-center text-sm font-semibold text-white"
+                >
+                  Üye Ol
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

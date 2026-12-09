@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String          @id @default(cuid())
+  email        String          @unique
+  username     String          @unique
+  passwordHash String
+  avatarUrl    String?
+  role         String          @default("USER")
+  createdAt    DateTime        @default(now())
+
+  comments     Comment[]
+  votes        CommentVote[]
+  reports      CommentReport[]
+  movieLists   UserMovieList[]
+}
+
+model MovieCache {
+  id              Int             @id // TMDB ID
+  imdbId          String?         @unique
+  title           String
+  originalTitle   String
+  overview        String
+  releaseYear     Int
+  runtime         Int             // dakika
+  posterUrl       String
+  backdropUrl     String
+  genresJson      String          // JSON string array: ["Bilim Kurgu", "Dram"]
+  providersJson   String          // JSON string array: ["Netflix", "Prime Video"]
+  castJson        String          // JSON array: [{ name, character, profileUrl }]
+  director        String
+  trailersJson    String          // JSON array: [{ key, name, type, site }]
+  imdbRating      Float
+  imdbVotes       Int             @default(0)
+  tmdbRating      Float           @default(0)
+  metacriticScore Int?
+  communityRating Float           @default(0)
+  commentCount    Int             @default(0)
+  popularity      Float           @default(0)
+  moodTagsJson    String          // JSON string array: ["zihin-acici", "gerilimli", ...]
+  audienceJson    String          // JSON string array: ["tek", "arkadas", "aile"]
+  similarIdsJson  String          // JSON int array: [157336, 27205, ...]
+  dataSource      String          @default("CURATED") // CURATED | IMDB_DATASET | TMDB
+  cachedAt        DateTime        @default(now())
+  expiresAt       DateTime
+
+  comments        Comment[]
+  userLists       UserMovieList[]
+
+  @@index([imdbRating])
+  @@index([imdbVotes])
+  @@index([releaseYear])
+  @@index([runtime])
+  @@index([popularity])
+  @@index([communityRating])
+  @@index([commentCount])
+  @@index([dataSource])
+}
+
+model Comment {
+  id           String          @id @default(cuid())
+  movieId      Int
+  userId       String
+  parentId     String?
+  rating       Int?            // 1-10 arası (kök yorumlarda opsiyonel/önerilen, yanıtlarda null)
+  content      String
+  isSpoiler    Boolean         @default(false)
+  upvotesCount Int             @default(0)
+  isHidden     Boolean         @default(false)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  movie        MovieCache      @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent       Comment?        @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies      Comment[]       @relation("CommentReplies")
+  votes        CommentVote[]
+  reports      CommentReport[]
+
+  @@index([movieId, parentId, createdAt])
+  @@index([movieId, upvotesCount])
+}
+
+model CommentVote {
+  id        String   @id @default(cuid())
+  commentId String
+  userId    String
+  createdAt DateTime @default(now())
+
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+}
+
+model CommentReport {
+  id        String   @id @default(cuid())
+  commentId String
+  userId    String
+  reason    String
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
+
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+}
+
+model UserMovieList {
+  id        String     @id @default(cuid())
+  userId    String
+  movieId   Int
+  listType  String     // WATCHLIST | WATCHED | FAVORITE
+  createdAt DateTime   @default(now())
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie     MovieCache @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, movieId, listType])
+  @@index([userId, listType])
+}
+
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model SyncJob {
+  id             String    @id @default(cuid())
+  source         String    @default("IMDB_DATASET")
+  status         String    @default("RUNNING") // RUNNING | COMPLETED | FAILED
+  yearFrom       Int
+  yearTo         Int
+  minVotes       Int
+  moviesScanned  Int       @default(0)
+  moviesInserted Int       @default(0)
+  moviesUpdated  Int       @default(0)
+  errorMessage   String?
+  startedAt      DateTime  @default(now())
+  finishedAt     DateTime?
+
+  @@index([startedAt])
+}

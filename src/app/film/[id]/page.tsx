@@ -1,0 +1,391 @@
+import React from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import {
+  Star,
+  Clock,
+  Calendar,
+  ArrowLeft,
+  Users,
+  Tv,
+  Award,
+  Sparkles,
+} from "lucide-react";
+import { prisma } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth";
+import { getMovieById, getSimilarMovies } from "@/lib/services/movie-service";
+import { formatRuntime, formatVotes } from "@/lib/utils";
+import { MoviePoster } from "@/components/movies/MoviePoster";
+import { MovieDetailActions } from "@/components/movies/MovieDetailActions";
+import { InlineTrailerPlayer } from "@/components/movies/InlineTrailerPlayer";
+import { CommentSection } from "@/components/comments/CommentSection";
+import { MovieCard } from "@/components/movies/MovieCard";
+import type { CommentDTO } from "@/types/movie";
+
+export const dynamic = "force-dynamic";
+
+interface PageProps {
+  params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  const movieId = parseInt(id, 10);
+  if (!Number.isFinite(movieId)) {
+    return { title: "Film Bulunamadı" };
+  }
+  const movie = await getMovieById(movieId);
+  if (!movie) {
+    return { title: "Film Bulunamadı" };
+  }
+
+  return {
+    title: `${movie.title} (${movie.releaseYear}) — IMDb ${movie.imdbRating.toFixed(1)}`,
+    description: movie.overview,
+    openGraph: {
+      title: `${movie.title} (${movie.releaseYear}) | SineKeşif`,
+      description: movie.overview,
+      images: movie.backdropUrl ? [{ url: movie.backdropUrl }] : undefined,
+      type: "video.movie",
+    },
+  };
+}
+
+export default async function MovieDetailPage({ params }: PageProps) {
+  const { id } = await params;
+  const movieId = parseInt(id, 10);
+  if (!Number.isFinite(movieId)) notFound();
+
+  const movie = await getMovieById(movieId);
+  if (!movie) notFound();
+
+  const [similarMovies, sessionUser] = await Promise.all([
+    getSimilarMovies(movie),
+    getSessionUser(),
+  ]);
+
+  const rootComments = await prisma.comment.findMany({
+    where: { movieId: movie.id, parentId: null, isHidden: false },
+    orderBy: [{ upvotesCount: "desc" }, { createdAt: "desc" }],
+    include: {
+      user: { select: { id: true, username: true, avatarUrl: true } },
+      votes: sessionUser
+        ? { where: { userId: sessionUser.id }, select: { id: true } }
+        : false,
+      replies: {
+        where: { isHidden: false },
+        orderBy: { createdAt: "asc" },
+        include: {
+          user: { select: { id: true, username: true, avatarUrl: true } },
+          votes: sessionUser
+            ? { where: { userId: sessionUser.id }, select: { id: true } }
+            : false,
+        },
+      },
+    },
+  });
+
+  const initialComments: CommentDTO[] = rootComments.map((c) => ({
+    id: c.id,
+    movieId: c.movieId,
+    parentId: c.parentId,
+    rating: c.rating,
+    content: c.content,
+    isSpoiler: c.isSpoiler,
+    upvotesCount: c.upvotesCount,
+    userHasUpvoted: Array.isArray(c.votes) && c.votes.length > 0,
+    createdAt: c.createdAt.toISOString(),
+    user: c.user,
+    replies: c.replies.map((r) => ({
+      id: r.id,
+      movieId: r.movieId,
+      parentId: r.parentId,
+      rating: r.rating,
+      content: r.content,
+      isSpoiler: r.isSpoiler,
+      upvotesCount: r.upvotesCount,
+      userHasUpvoted: Array.isArray(r.votes) && r.votes.length > 0,
+      createdAt: r.createdAt.toISOString(),
+      user: r.user,
+      replies: [],
+    })),
+  }));
+
+  return (
+    <div className="space-y-10">
+      {/* Geri Dön */}
+      <Link
+        href="/"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-400 transition hover:text-white"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Tüm Filmlere Dön
+      </Link>
+
+      {/* Sinematik Film Başlık Kartı */}
+      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#121218] shadow-2xl">
+        <div className="absolute inset-0">
+          <MoviePoster
+            src={movie.backdropUrl || movie.posterUrl}
+            alt={movie.title}
+            className="h-full w-full object-cover opacity-30"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#121218] via-[#121218]/85 to-[#121218]/50" />
+        </div>
+
+        <div className="relative z-10 grid gap-8 p-6 sm:p-10 lg:grid-cols-12">
+          {/* Sol Poster */}
+          <div className="lg:col-span-3 flex justify-center lg:justify-start">
+            <div className="w-56 lg:w-full overflow-hidden rounded-2xl border border-white/15 shadow-2xl shadow-black/70">
+              <MoviePoster
+                src={movie.posterUrl}
+                alt={movie.title}
+                year={movie.releaseYear}
+                className="aspect-[2/3] w-full object-cover"
+              />
+            </div>
+          </div>
+
+          {/* Sağ Bilgiler */}
+          <div className="lg:col-span-9 flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {movie.genres.map((g) => (
+                  <Link
+                    key={g}
+                    href={`/?genres=${encodeURIComponent(g)}#kesfet`}
+                    className="rounded-lg border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-zinc-200 transition hover:border-amber-400/50 hover:text-amber-300"
+                  >
+                    {g}
+                  </Link>
+                ))}
+              </div>
+
+              <div>
+                <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                  {movie.title}
+                </h1>
+                {movie.originalTitle !== movie.title && (
+                  <p className="mt-1 text-sm text-zinc-400">
+                    Orijinal Adı: {movie.originalTitle}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 text-sm text-zinc-300">
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-4 w-4 text-amber-400" />
+                  {movie.releaseYear}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-4 w-4 text-amber-400" />
+                  {formatRuntime(movie.runtime)}
+                </span>
+                <span>
+                  Yönetmen: <strong className="text-white">{movie.director}</strong>
+                </span>
+              </div>
+
+              <p className="max-w-3xl text-sm leading-relaxed text-zinc-200 sm:text-base">
+                {movie.overview}
+              </p>
+
+              {/* Aksiyon Butonları */}
+              <MovieDetailActions movie={movie} />
+            </div>
+
+            {/* Puan Karşılaştırma Paneli */}
+            <div className="grid grid-cols-2 gap-3 pt-4 sm:grid-cols-4">
+              <div className="rounded-2xl border border-[#F5C518]/30 bg-[#F5C518]/10 p-3.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#F5C518]">
+                  IMDb Puanı
+                </p>
+                <p className="mt-1 flex items-center gap-1.5 text-2xl font-extrabold text-white">
+                  <Star className="h-5 w-5 fill-[#F5C518] text-[#F5C518]" />
+                  {movie.imdbRating.toFixed(1)}
+                  <span className="text-xs font-normal text-zinc-400">/10</span>
+                </p>
+                <p className="mt-0.5 text-[11px] text-zinc-400">
+                  {formatVotes(movie.imdbVotes)} oy
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                  SineKeşif Topluluğu
+                </p>
+                <p className="mt-1 text-2xl font-extrabold text-white">
+                  {movie.communityRating > 0
+                    ? movie.communityRating.toFixed(1)
+                    : "—"}
+                  {movie.communityRating > 0 && (
+                    <span className="text-xs font-normal text-zinc-400">/10</span>
+                  )}
+                </p>
+                <p className="mt-0.5 text-[11px] text-zinc-400">
+                  {movie.commentCount} yorum
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                  TMDB Skoru
+                </p>
+                <p className="mt-1 text-2xl font-extrabold text-white">
+                  {movie.tmdbRating.toFixed(1)}
+                  <span className="text-xs font-normal text-zinc-400">/10</span>
+                </p>
+                <p className="mt-0.5 text-[11px] text-zinc-400">Küresel ortalama</p>
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1">
+                  <Award className="h-3.5 w-3.5" />
+                  Metacritic
+                </p>
+                <p className="mt-1 text-2xl font-extrabold text-white">
+                  {movie.metacriticScore ?? "—"}
+                  {movie.metacriticScore && (
+                    <span className="text-xs font-normal text-zinc-400">/100</span>
+                  )}
+                </p>
+                <p className="mt-0.5 text-[11px] text-zinc-400">Eleştirmen skoru</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Fragman + Kadro & Platformlar */}
+      <div className="grid gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <InlineTrailerPlayer
+            title={movie.title}
+            originalTitle={movie.originalTitle}
+            releaseYear={movie.releaseYear}
+            trailers={movie.trailers}
+            backdropUrl={movie.backdropUrl || movie.posterUrl}
+          />
+        </div>
+
+        <aside className="lg:col-span-4 space-y-5">
+          {/* İzleme Platformları */}
+          <div className="rounded-3xl border border-white/10 bg-[#121218] p-5 space-y-3">
+            <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-zinc-300">
+              <Tv className="h-4 w-4 text-emerald-400" />
+              Nerede İzlenir?
+            </h2>
+            {movie.providers.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {movie.providers.map((p) => (
+                  <span
+                    key={p}
+                    className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200"
+                  >
+                    {p}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                <p className="text-xs text-zinc-400">
+                  Türkiye dijital yayın haklarını anlık kontrol et:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={`https://www.justwatch.com/tr/arama?q=${encodeURIComponent(movie.originalTitle)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/20"
+                  >
+                    JustWatch TR →
+                  </a>
+                  {movie.imdbId && (
+                    <a
+                      href={`https://www.imdb.com/title/${movie.imdbId}/`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-xl border border-[#F5C518]/30 bg-[#F5C518]/10 px-3 py-1.5 text-xs font-semibold text-[#F5C518] transition hover:bg-[#F5C518]/20"
+                    >
+                      IMDb Yayın Bilgisi →
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Oyuncu Kadrosu & Teknik Künye */}
+          <div className="rounded-3xl border border-white/10 bg-[#121218] p-5 space-y-3">
+            <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-zinc-300">
+              <Users className="h-4 w-4 text-amber-400" />
+              {movie.cast.length > 0 ? "Oyuncu Kadrosu" : "Film Künyesi"}
+            </h2>
+            {movie.cast.length > 0 ? (
+              <ul className="divide-y divide-white/5">
+                {movie.cast.map((actor) => (
+                  <li key={actor.name} className="flex items-center justify-between py-2.5 text-xs">
+                    <span className="font-semibold text-white">{actor.name}</span>
+                    <span className="text-zinc-400 text-right">{actor.character}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className="divide-y divide-white/5 text-xs">
+                <li className="flex items-center justify-between py-2.5">
+                  <span className="text-zinc-400">Yönetmen</span>
+                  <span className="font-semibold text-white">{movie.director}</span>
+                </li>
+                <li className="flex items-center justify-between py-2.5">
+                  <span className="text-zinc-400">Orijinal Adı</span>
+                  <span className="font-semibold text-white text-right">{movie.originalTitle}</span>
+                </li>
+                <li className="flex items-center justify-between py-2.5">
+                  <span className="text-zinc-400">Vizyon Yılı</span>
+                  <span className="font-semibold text-white">{movie.releaseYear}</span>
+                </li>
+                <li className="flex items-center justify-between py-2.5">
+                  <span className="text-zinc-400">Süre</span>
+                  <span className="font-semibold text-white">{formatRuntime(movie.runtime)}</span>
+                </li>
+                {movie.imdbId && (
+                  <li className="flex items-center justify-between py-2.5">
+                    <span className="text-zinc-400">IMDb Kodu</span>
+                    <span className="font-mono text-amber-300">{movie.imdbId}</span>
+                  </li>
+                )}
+              </ul>
+            )}
+          </div>
+        </aside>
+      </div>
+
+      {/* Yorumlar ve Değerlendirmeler */}
+      <CommentSection movieId={movie.id} initialComments={initialComments} />
+
+      {/* Benzer Film Önerileri */}
+      {similarMovies.length > 0 && (
+        <section className="space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-xl font-extrabold text-white">
+              <Sparkles className="h-5 w-5 text-amber-400" />
+              Bunu Sevenler Şunları da İzledi
+            </h2>
+            <Link
+              href="/ne-izlesem"
+              className="text-xs font-semibold text-amber-400 hover:text-amber-300"
+            >
+              Kişisel Tavsiye Al →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {similarMovies.map((sim) => (
+              <MovieCard key={sim.id} movie={sim} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
