@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import Link from "next/link";
-import { Flame, Star, Clock, Sparkles, Clapperboard, Calendar } from "lucide-react";
+import { Flame, Star, Clock, Sparkles, Clapperboard, Calendar, Film, MessageSquare, Layers } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { queryMovies, mapCacheToDTO } from "@/lib/services/movie-service";
 import { EDITORIAL_COLLECTIONS, CINEMA_GUIDES } from "@/lib/collections";
@@ -106,6 +106,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     communityTopResult,
     editorialRows,
     recentReviewRows,
+    totalArchiveCount,
+    totalPosterCount,
+    totalCommentCount,
   ] = await Promise.all([
     queryMovies({
       q,
@@ -160,6 +163,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         movie: { select: { id: true, title: true, releaseYear: true } },
       },
     }),
+    prisma.movieCache.count(),
+    prisma.movieCache.count({
+      where: { posterUrl: { not: "" }, dataSource: { in: ["CURATED", "ENRICHED", "TMDB"] } },
+    }),
+    prisma.comment.count({ where: { isHidden: false } }),
   ]);
 
   const featuredMovies = pickRandomSubset(featuredPoolResult.items, 5);
@@ -281,6 +289,57 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       {/* IMDb Zirvesindeki İlk 10 Film (Sayfa En Altında) */}
       <TopImdbRow movies={topImdbResult.items} />
+
+      {/* Canlı Arşiv & Topluluk İstatistik Şeridi */}
+      <section className="grid grid-cols-2 gap-3 rounded-3xl border border-white/10 bg-[#121218]/90 p-5 sm:grid-cols-4 sm:p-6">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-400 ring-1 ring-rose-500/25">
+            <Film className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="font-display text-lg font-extrabold text-white sm:text-xl">
+              {totalArchiveCount.toLocaleString("tr-TR")}
+            </p>
+            <p className="text-[11px] text-zinc-400">Kayıtlı Film Arşivi</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-400 ring-1 ring-amber-400/25">
+            <Layers className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="font-display text-lg font-extrabold text-white sm:text-xl">
+              {totalPosterCount.toLocaleString("tr-TR")}
+            </p>
+            <p className="text-[11px] text-zinc-400">Afişli Vitrin Filmi</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/25">
+            <MessageSquare className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="font-display text-lg font-extrabold text-white sm:text-xl">
+              {totalCommentCount.toLocaleString("tr-TR")}
+            </p>
+            <p className="text-[11px] text-zinc-400">Türkçe Topluluk Yorumu</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/25">
+            <Calendar className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="font-display text-lg font-extrabold text-white sm:text-xl">
+              1970–{latestYear}
+            </p>
+            <p className="text-[11px] text-zinc-400">Güncel &amp; Klasik Katalog</p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

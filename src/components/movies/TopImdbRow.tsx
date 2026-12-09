@@ -52,10 +52,29 @@ export function TopImdbRow({ movies }: { movies: MovieDTO[] }) {
         </div>
       </div>
 
-      <div
-        ref={rowRef}
-        className="flex gap-4 overflow-x-auto pb-3 pt-1 snap-x snap-mandatory"
-      >
+      <div className="group/rail relative">
+        <button
+          type="button"
+          onClick={() => scrollBy("left")}
+          aria-label="Sola kaydır"
+          className="hidden sm:flex absolute left-2 top-1/2 z-20 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/75 text-white shadow-xl backdrop-blur-md opacity-0 transition hover:border-[#F5C518]/60 hover:bg-black group-hover/rail:opacity-100"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => scrollBy("right")}
+          aria-label="Sağa kaydır"
+          className="hidden sm:flex absolute right-2 top-1/2 z-20 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/75 text-white shadow-xl backdrop-blur-md opacity-0 transition hover:border-[#F5C518]/60 hover:bg-black group-hover/rail:opacity-100"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+
+        <div
+          ref={rowRef}
+          className="no-scrollbar flex gap-4 overflow-x-auto pb-2 pt-1 snap-x snap-mandatory"
+        >
         {movies.map((movie, idx) => (
           <div
             key={movie.id}
@@ -111,6 +130,8 @@ export function TopImdbRow({ movies }: { movies: MovieDTO[] }) {
             </div>
           </div>
         ))}
+        </div>
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-12 bg-gradient-to-l from-[#09090B] to-transparent sm:block" />
       </div>
     </section>
   );

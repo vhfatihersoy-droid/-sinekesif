@@ -20,6 +20,8 @@ import { MoviePoster } from "@/components/movies/MoviePoster";
 import { MovieDetailActions } from "@/components/movies/MovieDetailActions";
 import { InlineTrailerPlayer } from "@/components/movies/InlineTrailerPlayer";
 import { RatingBreakdown } from "@/components/movies/RatingBreakdown";
+import { StickyMovieBar } from "@/components/movies/StickyMovieBar";
+import { PosterLightbox } from "@/components/movies/PosterLightbox";
 import { CommentSection } from "@/components/comments/CommentSection";
 import { MovieCard } from "@/components/movies/MovieCard";
 import {
@@ -68,6 +70,62 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
   };
 }
+
+function getGenreAtmosphere(genres: string[]): {
+  halo: string;
+  tint: string;
+  border: string;
+} {
+  const primary = genres[0] ?? "";
+  if (primary === "Bilim Kurgu" || primary === "Fantastik") {
+    return {
+      halo: "from-cyan-500/35 via-indigo-500/25 to-purple-500/30",
+      tint: "from-cyan-950/30 via-[#121218]/85 to-[#121218]/50",
+      border: "border-cyan-500/20",
+    };
+  }
+  if (primary === "Korku" || primary === "Gerilim" || primary === "Suç") {
+    return {
+      halo: "from-rose-700/40 via-red-600/25 to-zinc-700/20",
+      tint: "from-rose-950/35 via-[#121218]/85 to-[#121218]/50",
+      border: "border-rose-500/20",
+    };
+  }
+  if (primary === "Komedi" || primary === "Animasyon" || primary === "Macera") {
+    return {
+      halo: "from-amber-500/35 via-orange-500/25 to-rose-500/20",
+      tint: "from-amber-950/25 via-[#121218]/85 to-[#121218]/50",
+      border: "border-amber-400/20",
+    };
+  }
+  if (primary === "Romantik" || primary === "Dram" || primary === "Tarih") {
+    return {
+      halo: "from-amber-400/30 via-rose-500/20 to-purple-500/20",
+      tint: "from-amber-950/20 via-[#121218]/85 to-[#121218]/50",
+      border: "border-amber-400/15",
+    };
+  }
+  return {
+    halo: "from-rose-600/30 via-amber-400/20 to-indigo-500/20",
+    tint: "from-[#121218] via-[#121218]/85 to-[#121218]/50",
+    border: "border-white/10",
+  };
+}
+
+function getActorInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+const AVATAR_TONES = [
+  "bg-rose-500/20 text-rose-200 ring-rose-500/30",
+  "bg-amber-500/20 text-amber-200 ring-amber-400/30",
+  "bg-emerald-500/20 text-emerald-200 ring-emerald-500/30",
+  "bg-sky-500/20 text-sky-200 ring-sky-400/30",
+  "bg-purple-500/20 text-purple-200 ring-purple-400/30",
+];
 
 export default async function MovieDetailPage({ params }: PageProps) {
   const { id } = await params;
@@ -172,8 +230,11 @@ export default async function MovieDetailPage({ params }: PageProps) {
           .filter(Boolean)
       : [];
 
+  const atmosphere = getGenreAtmosphere(movie.genres);
+
   return (
     <div className="space-y-10">
+      <StickyMovieBar movie={movie} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(movieJsonLd) }}
@@ -191,32 +252,26 @@ export default async function MovieDetailPage({ params }: PageProps) {
         Tüm Filmlere Dön
       </Link>
 
-      {/* Sinematik Film Başlık Kartı */}
-      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#121218] shadow-2xl">
+      {/* Sinematik Film Başlık Kartı (Türe Göre Dinamik Atmosfer) */}
+      <section className={`relative overflow-hidden rounded-3xl border ${atmosphere.border} bg-[#121218] shadow-2xl`}>
         <div className="absolute inset-0">
           <MoviePoster
             src={movie.backdropUrl || movie.posterUrl}
             alt={movie.title}
             className="h-full w-full object-cover opacity-30"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#121218] via-[#121218]/85 to-[#121218]/50" />
+          <div className={`absolute inset-0 bg-gradient-to-t ${atmosphere.tint}`} />
         </div>
 
         <div className="relative z-10 grid gap-8 p-6 sm:p-10 lg:grid-cols-12">
-          {/* Sol Poster + Ambient Halo */}
+          {/* Sol Poster + Ambient Halo + Tam Ekran Lightbox */}
           <div className="lg:col-span-3 flex justify-center lg:justify-start">
-            <div className="relative w-56 lg:w-full">
-              <div className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-rose-600/30 via-amber-400/20 to-indigo-500/20 blur-2xl opacity-80" />
-              <div className="relative overflow-hidden rounded-2xl border border-white/20 shadow-2xl shadow-black/70">
-                <MoviePoster
-                  src={movie.posterUrl}
-                  alt={movie.title}
-                  year={movie.releaseYear}
-                  priority
-                  className="aspect-[2/3] w-full object-cover"
-                />
-              </div>
-            </div>
+            <PosterLightbox
+              src={movie.posterUrl}
+              alt={movie.title}
+              year={movie.releaseYear}
+              haloClass={atmosphere.halo}
+            />
           </div>
 
           {/* Sağ Bilgiler */}
@@ -417,16 +472,29 @@ export default async function MovieDetailPage({ params }: PageProps) {
               {movie.cast.length > 0 ? "Oyuncu Kadrosu" : "Film Künyesi"}
             </h2>
             {movie.cast.length > 0 ? (
-              <ul className="divide-y divide-white/5">
-                {movie.cast.map((actor) => (
-                  <li key={actor.name} className="flex items-center justify-between py-2.5 text-xs">
+              <ul className="space-y-2">
+                {movie.cast.map((actor, idx) => (
+                  <li key={actor.name}>
                     <Link
                       href={`/kisi/${encodeURIComponent(actor.name)}`}
-                      className="font-semibold text-white transition hover:text-amber-400 hover:underline"
+                      className="group flex items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.02] p-2.5 transition hover:border-amber-400/35 hover:bg-white/[0.06]"
                     >
-                      {actor.name}
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ring-1 ${
+                          AVATAR_TONES[idx % AVATAR_TONES.length]
+                        }`}
+                      >
+                        {getActorInitials(actor.name)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-bold text-white transition group-hover:text-amber-300">
+                          {actor.name}
+                        </p>
+                        <p className="truncate text-[11px] text-zinc-400">
+                          {actor.character}
+                        </p>
+                      </div>
                     </Link>
-                    <span className="text-zinc-400 text-right">{actor.character}</span>
                   </li>
                 ))}
               </ul>

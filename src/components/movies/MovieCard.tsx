@@ -8,6 +8,7 @@ import {
   Bookmark,
   BookmarkCheck,
   Heart,
+  Eye,
   Clock,
   MessageSquare,
 } from "lucide-react";
@@ -24,6 +25,7 @@ export function MovieCard({ movie }: MovieCardProps) {
   const { openTrailer, toggleMovieList, isInList } = useApp();
   const inWatchlist = isInList(movie.id, "WATCHLIST");
   const isFavorite = isInList(movie.id, "FAVORITE");
+  const isWatched = isInList(movie.id, "WATCHED");
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121218] transition duration-300 hover:-translate-y-1 hover:border-amber-400/45 hover:shadow-2xl hover:shadow-rose-950/30">
@@ -77,10 +79,26 @@ export function MovieCard({ movie }: MovieCardProps) {
           >
             <Heart className={`h-4 w-4 ${isFavorite ? "fill-current" : ""}`} />
           </button>
+
+          <button
+            type="button"
+            onClick={() => void toggleMovieList(movie.id, "WATCHED")}
+            title={isWatched ? "İzlediklerimden Çıkar" : "İzledim Olarak İşaretle"}
+            className={`rounded-lg p-2 backdrop-blur-md transition ${
+              isWatched
+                ? "bg-emerald-500 text-black shadow-lg"
+                : "bg-black/70 text-zinc-200 ring-1 ring-white/15 opacity-0 group-hover:opacity-100 hover:bg-black/90 hover:text-emerald-400"
+            }`}
+          >
+            <Eye className="h-4 w-4" />
+          </button>
         </div>
 
-        {/* Hover Fragman Butonu (kayıtlı değilse açıldığında otomatik bulunur) */}
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-[#121218] via-black/70 to-transparent p-3 pt-10 opacity-95 transition sm:opacity-0 sm:group-hover:opacity-100">
+        {/* Hover Hızlı Bakış Özeti + Fragman Butonu */}
+        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-gradient-to-t from-[#0d0d13] via-black/85 to-transparent p-3 pt-12 opacity-95 transition duration-300 sm:opacity-0 sm:group-hover:opacity-100">
+          <p className="hidden sm:line-clamp-2 text-[11px] leading-relaxed text-zinc-200/95">
+            {movie.overview}
+          </p>
           <button
             type="button"
             onClick={() => openTrailer(movie)}

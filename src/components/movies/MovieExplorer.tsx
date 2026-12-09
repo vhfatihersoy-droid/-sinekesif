@@ -19,6 +19,8 @@ import {
   BookmarkCheck,
   Clock,
   MessageSquare,
+  Calendar,
+  X,
 } from "lucide-react";
 import {
   ALL_GENRES,
@@ -38,6 +40,18 @@ interface MovieExplorerProps {
   initialTotal: number;
   initialTotalPages: number;
 }
+
+const YEAR_SHORTCUTS: { label: string; from: number; to: number }[] = [
+  { label: "Tüm Yıllar", from: 1970, to: 2026 },
+  { label: "2026", from: 2026, to: 2026 },
+  { label: "2025", from: 2025, to: 2025 },
+  { label: "2024", from: 2024, to: 2024 },
+  { label: "2023", from: 2023, to: 2023 },
+  { label: "2022", from: 2022, to: 2022 },
+  { label: "2020–2021", from: 2020, to: 2021 },
+  { label: "2015–2019", from: 2015, to: 2019 },
+  { label: "Klasikler (≤2014)", from: 1970, to: 2014 },
+];
 
 export function MovieExplorer({
   initialMovies,
@@ -84,7 +98,7 @@ export function MovieExplorer({
   const [total, setTotal] = useState<number>(initialTotal);
   const [totalPages, setTotalPages] = useState<number>(initialTotalPages);
   const [loading, setLoading] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [hasInteracted, setHasInteracted] = useState(false);
 
@@ -314,6 +328,125 @@ export function MovieExplorer({
           </div>
         </div>
       </div>
+
+      {/* Yıl Zaman Tüneli Hızlı Şeridi */}
+      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500 mr-1">
+          <Calendar className="h-3.5 w-3.5 text-amber-400" />
+          Yıl:
+        </span>
+        {YEAR_SHORTCUTS.map((slot) => {
+          const active = yearFrom === slot.from && yearTo === slot.to;
+          return (
+            <button
+              key={slot.label}
+              type="button"
+              onClick={() => {
+                setHasInteracted(true);
+                setPage(1);
+                setYearFrom(slot.from);
+                setYearTo(slot.to);
+              }}
+              className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                active
+                  ? "border-amber-400 bg-amber-400 text-black shadow-sm"
+                  : "border-white/10 bg-[#121218] text-zinc-300 hover:border-amber-400/40 hover:text-white"
+              }`}
+            >
+              {slot.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Aktif Filtre Çipleri (Tek Tıkla Kaldırılabilir) */}
+      {activeFilterCount > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {q.trim() && (
+            <button
+              type="button"
+              onClick={() => {
+                setHasInteracted(true);
+                setPage(1);
+                setQ("");
+              }}
+              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-zinc-100 hover:border-rose-500/50 hover:text-rose-300"
+            >
+              Arama: &ldquo;{q.trim()}&rdquo;
+              <X className="h-3 w-3" />
+            </button>
+          )}
+          {genres.map((g) => (
+            <button
+              key={g}
+              type="button"
+              onClick={() => toggleGenre(g)}
+              className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-200 hover:bg-amber-400/25"
+            >
+              {g}
+              <X className="h-3 w-3" />
+            </button>
+          ))}
+          {providers.map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => toggleProvider(p)}
+              className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+            >
+              {p}
+              <X className="h-3 w-3" />
+            </button>
+          ))}
+          {minImdb > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setHasInteracted(true);
+                setPage(1);
+                setMinImdb(0);
+              }}
+              className="inline-flex items-center gap-1 rounded-full border border-[#F5C518]/40 bg-[#F5C518]/15 px-2.5 py-1 text-xs font-semibold text-[#F5C518] hover:bg-[#F5C518]/25"
+            >
+              IMDb {minImdb.toFixed(1)}+
+              <X className="h-3 w-3" />
+            </button>
+          )}
+          {runtime !== "all" && (
+            <button
+              type="button"
+              onClick={() => {
+                setHasInteracted(true);
+                setPage(1);
+                setRuntime("all");
+              }}
+              className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-200 hover:bg-rose-500/25"
+            >
+              {runtime === "short"
+                ? "< 105 dk"
+                : runtime === "medium"
+                  ? "105–145 dk"
+                  : "145+ dk"}
+              <X className="h-3 w-3" />
+            </button>
+          )}
+          {(yearFrom > 1970 || yearTo < 2026) && (
+            <button
+              type="button"
+              onClick={() => {
+                setHasInteracted(true);
+                setPage(1);
+                setYearFrom(1970);
+                setYearTo(2026);
+              }}
+              className="inline-flex items-center gap-1 rounded-full border border-sky-400/40 bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
+            >
+              {yearFrom === yearTo ? yearFrom : `${yearFrom}–${yearTo}`}
+              <X className="h-3 w-3" />
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Genişletilebilir Gelişmiş Filtre Paneli */}
       {filtersOpen && (

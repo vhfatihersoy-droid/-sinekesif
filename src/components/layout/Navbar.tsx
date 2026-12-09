@@ -20,6 +20,7 @@ import {
 import { useApp } from "@/components/providers/AppProvider";
 import type { MovieDTO } from "@/types/movie";
 import { MoviePoster } from "@/components/movies/MoviePoster";
+import { CommandSearchModal } from "@/components/layout/CommandSearchModal";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -31,7 +32,21 @@ export function Navbar() {
   const [searching, setSearching] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+
+  // ⌘K / Ctrl+K küresel klavye kısayolu
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setDropdownOpen(false);
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   // Debounce anlık arama
   useEffect(() => {
@@ -94,6 +109,7 @@ export function Navbar() {
   ];
 
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09090B]/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         {/* Logo */}
@@ -138,9 +154,17 @@ export function Navbar() {
                 <X className="h-4 w-4" />
               </button>
             ) : (
-              <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400">
+              <button
+                type="button"
+                onClick={() => {
+                  setDropdownOpen(false);
+                  setCommandOpen(true);
+                }}
+                title="Hızlı arama penceresini aç (⌘K)"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-white/15 bg-white/5 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-300 transition hover:border-amber-400/50 hover:text-amber-300"
+              >
                 ⌘K
-              </kbd>
+              </button>
             )}
           </form>
 
@@ -250,14 +274,24 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobil Menü Butonu */}
-        <button
-          onClick={() => setMobileMenuOpen((v) => !v)}
-          className="rounded-xl border border-white/10 p-2 text-zinc-300 lg:hidden"
-          aria-label="Menüyü Aç"
-        >
-          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobil Hızlı Arama & Menü Butonları */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            className="rounded-xl border border-white/10 p-2 text-zinc-300 transition hover:border-amber-400/50 hover:text-amber-300"
+            aria-label="Hızlı Arama"
+          >
+            <Search className="h-5 w-5" />
+          </button>
+          <button
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="rounded-xl border border-white/10 p-2 text-zinc-300"
+            aria-label="Menüyü Aç"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobil Açılır Menü */}
@@ -324,5 +358,8 @@ export function Navbar() {
         </div>
       )}
     </header>
+
+    <CommandSearchModal open={commandOpen} onClose={() => setCommandOpen(false)} />
+    </>
   );
 }

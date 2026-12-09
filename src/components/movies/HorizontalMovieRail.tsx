@@ -90,10 +90,28 @@ export function HorizontalMovieRail({
         </div>
       </div>
 
-      <div className="relative">
+      <div className="group/rail relative">
+        <button
+          type="button"
+          onClick={() => scrollBy("left")}
+          aria-label="Sola kaydır"
+          className="hidden sm:flex absolute left-2 top-1/2 z-20 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/75 text-white shadow-xl backdrop-blur-md opacity-0 transition hover:border-amber-400/60 hover:bg-black group-hover/rail:opacity-100"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => scrollBy("right")}
+          aria-label="Sağa kaydır"
+          className="hidden sm:flex absolute right-2 top-1/2 z-20 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/75 text-white shadow-xl backdrop-blur-md opacity-0 transition hover:border-amber-400/60 hover:bg-black group-hover/rail:opacity-100"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+
         <div
           ref={railRef}
-          className="flex gap-4 overflow-x-auto pb-3 pt-1 snap-x snap-mandatory"
+          className="no-scrollbar flex gap-4 overflow-x-auto pb-2 pt-1 snap-x snap-mandatory"
         >
           {movies.map((movie) => {
             const inWatchlist = isInList(movie.id, "WATCHLIST");

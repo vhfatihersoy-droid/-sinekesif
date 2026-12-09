@@ -101,20 +101,28 @@ export function EditorialShowcase({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1.5 pt-1">
-                  {col.posters.slice(0, 3).map((p) => (
-                    <div
-                      key={p.id}
-                      className="overflow-hidden rounded-lg border border-white/15 bg-zinc-900"
-                    >
-                      <MoviePoster
-                        src={p.posterUrl}
-                        alt={p.title}
-                        year={p.releaseYear}
-                        className="aspect-[2/3] w-full object-cover transition duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                  ))}
+                {/* Yelpaze (Fan-Out) Sinematik Poster Dizilimi */}
+                <div className="relative flex h-36 items-center justify-center pt-2">
+                  {col.posters.slice(0, 3).map((p, idx) => {
+                    const fanStyles = [
+                      "-translate-x-9 -rotate-6 z-10 group-hover:-translate-x-12 group-hover:-rotate-12",
+                      "z-20 -translate-y-1 scale-105 group-hover:-translate-y-2.5 group-hover:scale-110",
+                      "translate-x-9 rotate-6 z-10 group-hover:translate-x-12 group-hover:rotate-12",
+                    ][idx] ?? "";
+                    return (
+                      <div
+                        key={p.id}
+                        className={`absolute w-[74px] overflow-hidden rounded-xl border border-white/20 bg-zinc-900 shadow-xl shadow-black/70 transition-all duration-300 ${fanStyles}`}
+                      >
+                        <MoviePoster
+                          src={p.posterUrl}
+                          alt={p.title}
+                          year={p.releaseYear}
+                          className="aspect-[2/3] w-full object-cover"
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
