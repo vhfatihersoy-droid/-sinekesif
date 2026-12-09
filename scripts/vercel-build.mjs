@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 import { execSync } from "node:child_process";
 
 const root = process.cwd();
@@ -27,18 +28,32 @@ if (isPostgres) {
   run("npx tsx prisma/seed.ts");
   run("npx next build");
 } else {
-  console.log(
-    "[vercel-build] Harici PostgreSQL DATABASE_URL tanımlı değil — yerleşik ön-tohumlu SQLite anlık görüntüsü ile derleniyor..."
-  );
+  const snapshotGz = path.join(root, "prisma", "catalog-snapshot.db.gz");
   const seedDbPath = path.join(root, "prisma", "vercel-seed.db");
-  process.env.DATABASE_URL = `file:${seedDbPath}`;
 
-  if (fs.existsSync(seedDbPath)) {
-    fs.unlinkSync(seedDbPath);
+  if (fs.existsSync(snapshotGz)) {
+    console.log(
+      "[vercel-build] Tam katalog anlık görüntüsü (catalog-snapshot.db.gz) algılandı — derleme için açılıyor..."
+    );
+    const raw = zlib.gunzipSync(fs.readFileSync(snapshotGz));
+    fs.writeFileSync(seedDbPath, raw);
+    process.env.DATABASE_URL = `file:${seedDbPath}`;
+
+    run("npx prisma generate");
+    run("npx next build");
+  } else {
+    console.log(
+      "[vercel-build] Harici PostgreSQL veya katalog anlık görüntüsü yok — temel seed ile derleniyor..."
+    );
+    process.env.DATABASE_URL = `file:${seedDbPath}`;
+
+    if (fs.existsSync(seedDbPath)) {
+      fs.unlinkSync(seedDbPath);
+    }
+
+    run("npx prisma generate");
+    run("npx prisma db push --skip-generate");
+    run("npx tsx prisma/seed.ts");
+    run("npx next build");
   }
-
-  run("npx prisma generate");
-  run("npx prisma db push --skip-generate");
-  run("npx tsx prisma/seed.ts");
-  run("npx next build");
 }

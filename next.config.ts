@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@prisma/client", "bcryptjs"],
   outputFileTracingIncludes: {
-    "/**": ["./prisma/vercel-seed.db"],
+    "/**": ["./prisma/catalog-snapshot.db.gz"],
   },
   images: {
     unoptimized: true,

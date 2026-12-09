@@ -11,6 +11,7 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "db:setup": "prisma generate && prisma db push && tsx prisma/seed.ts",
+    "db:restore": "node scripts/restore-snapshot.mjs",
     "db:sync-imdb": "tsx scripts/sync-imdb.ts",
     "db:sync-year": "tsx scripts/sync-year.ts",
     "db:sync-year-wikidata": "tsx scripts/sync-year-wikidata.ts",
