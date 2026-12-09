@@ -26,6 +26,9 @@ const TURKISH_DIRECTORS = [
 
 function isTurkishMovie(movie: MovieDTO): boolean {
   if (TURKISH_COLLECTION_IDS.has(movie.id)) return true;
+  if (!movie.director || movie.director === "IMDb Kayıtlı" || movie.director === "Bilinmiyor") {
+    return false;
+  }
   const directorLower = movie.director.toLocaleLowerCase("tr-TR");
   if (TURKISH_DIRECTORS.some((d) => directorLower.includes(d))) return true;
   // Yönetmen adı Türkçe'ye özgü harfler (ğ, ı, ş, İ, Ş, Ğ) içeriyorsa yerli yapımdır
