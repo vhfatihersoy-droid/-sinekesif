@@ -47,16 +47,17 @@ export function HeroBanner({ movies }: HeroBannerProps) {
       onMouseLeave={() => setPaused(false)}
       className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#121218] shadow-2xl"
     >
-      {/* Arka Plan Görseli */}
-      <div className="absolute inset-0 transition-opacity duration-700">
+      {/* Arka Plan Görseli (Ken Burns Sinematik Yakınlaşma) */}
+      <div className="absolute inset-0 overflow-hidden transition-opacity duration-700">
         <MoviePoster
           key={movie.id}
           src={movie.backdropUrl || movie.posterUrl}
           alt={movie.title}
-          className="h-full w-full object-cover opacity-40"
+          priority
+          className="h-full w-full object-cover opacity-45 animate-ken-burns"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#09090B] via-[#09090B]/85 to-[#09090B]/30" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#09090B] via-[#09090B]/85 to-[#09090B]/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-[#09090B]/40" />
       </div>
 
       <div className="relative z-10 grid items-center gap-8 px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-12">
@@ -144,59 +145,115 @@ export function HeroBanner({ movies }: HeroBannerProps) {
           </div>
         </div>
 
-        {/* Sağ Poster Önizleme */}
+        {/* Sağ Poster Önizleme + Ambient Halo */}
         <div className="hidden lg:col-span-4 lg:flex justify-end">
           <Link
             href={`/film/${movie.id}`}
-            className="group relative w-56 overflow-hidden rounded-2xl border border-white/15 shadow-2xl shadow-black/80 transition hover:scale-[1.03]"
+            className="group relative w-56 transition duration-300 hover:scale-[1.03]"
           >
-            <MoviePoster
-              key={`poster-${movie.id}`}
-              src={movie.posterUrl}
-              alt={movie.title}
-              year={movie.releaseYear}
-              className="aspect-[2/3] w-full object-cover"
-            />
+            <div className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-rose-600/35 via-amber-400/20 to-indigo-500/25 blur-2xl opacity-75 transition duration-500 group-hover:opacity-100" />
+            <div className="relative overflow-hidden rounded-2xl border border-white/20 shadow-2xl shadow-black/80">
+              <MoviePoster
+                key={`poster-${movie.id}`}
+                src={movie.posterUrl}
+                alt={movie.title}
+                year={movie.releaseYear}
+                priority
+                className="aspect-[2/3] w-full object-cover"
+              />
+            </div>
           </Link>
         </div>
       </div>
 
-      {/* Carousel Kontrolleri */}
+      {/* Carousel Kontrolleri & Mini Poster Şeridi */}
       {count > 1 && (
-        <div className="relative z-10 flex items-center justify-between border-t border-white/10 bg-black/35 px-6 py-3 backdrop-blur-md sm:px-10">
-          <div className="flex items-center gap-2">
-            {movies.map((m, idx) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setActiveIdx(idx)}
-                aria-label={`${m.title} slaytına geç`}
-                className={`h-1.5 rounded-full transition-all ${
-                  idx === activeIdx
-                    ? "w-8 bg-amber-400"
-                    : "w-2.5 bg-white/25 hover:bg-white/50"
-                }`}
-              />
-            ))}
+        <div className="relative z-10 border-t border-white/10 bg-black/45 backdrop-blur-md">
+          {/* Otomatik Slayt İlerleme Çizgisi */}
+          <div className="h-0.5 w-full bg-white/5 overflow-hidden">
+            <div
+              key={`progress-${activeIdx}`}
+              style={{ animationPlayState: paused ? "paused" : "running" }}
+              className="h-full bg-gradient-to-r from-rose-600 via-amber-400 to-amber-300 animate-hero-progress"
+            />
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Önceki film"
-              className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-300 transition hover:bg-white/15 hover:text-white"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Sonraki film"
-              className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-300 transition hover:bg-white/15 hover:text-white"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+          <div className="flex items-center justify-between gap-4 px-6 py-3 sm:px-10">
+            {/* Masaüstü Mini Poster Seçici */}
+            <div className="hidden md:flex items-center gap-2.5 overflow-x-auto">
+              {movies.map((m, idx) => {
+                const isActive = idx === activeIdx;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setActiveIdx(idx)}
+                    aria-label={`${m.title} slaytına geç`}
+                    className={`group flex items-center gap-2 rounded-xl border p-1 pr-2.5 text-left transition ${
+                      isActive
+                        ? "border-amber-400/60 bg-white/10 shadow-md"
+                        : "border-white/5 bg-white/[0.02] opacity-65 hover:border-white/20 hover:opacity-100"
+                    }`}
+                  >
+                    <div className="h-9 w-6 shrink-0 overflow-hidden rounded-md bg-zinc-900">
+                      <MoviePoster
+                        src={m.posterUrl}
+                        alt={m.title}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="max-w-[110px]">
+                      <p
+                        className={`truncate text-[11px] font-bold ${
+                          isActive ? "text-amber-300" : "text-zinc-200"
+                        }`}
+                      >
+                        {m.title}
+                      </p>
+                      <p className="text-[10px] text-zinc-400">
+                        {m.releaseYear} • ★ {m.imdbRating.toFixed(1)}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Mobil Nokta Göstergesi */}
+            <div className="flex md:hidden items-center gap-2">
+              {movies.map((m, idx) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setActiveIdx(idx)}
+                  aria-label={`${m.title} slaytına geç`}
+                  className={`h-1.5 rounded-full transition-all ${
+                    idx === activeIdx
+                      ? "w-8 bg-amber-400"
+                      : "w-2.5 bg-white/25 hover:bg-white/50"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Önceki film"
+                className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-300 transition hover:bg-white/15 hover:text-white"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Sonraki film"
+                className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-zinc-300 transition hover:bg-white/15 hover:text-white"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
       )}

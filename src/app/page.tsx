@@ -6,6 +6,7 @@ import { queryMovies, mapCacheToDTO } from "@/lib/services/movie-service";
 import { EDITORIAL_COLLECTIONS, CINEMA_GUIDES } from "@/lib/collections";
 import { HeroBanner } from "@/components/movies/HeroBanner";
 import { TopImdbRow } from "@/components/movies/TopImdbRow";
+import { HorizontalMovieRail } from "@/components/movies/HorizontalMovieRail";
 import { EditorialShowcase } from "@/components/home/EditorialShowcase";
 import { MovieExplorer } from "@/components/movies/MovieExplorer";
 import type { RuntimeBucket, SortOption } from "@/types/movie";
@@ -82,36 +83,56 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     ])
   );
 
-  const [initialResult, featuredResult, topImdbResult, editorialRows, recentReviewRows] =
-    await Promise.all([
-      queryMovies({
-        q,
-        genres: genresRaw ? genresRaw.split(",").filter(Boolean) : [],
-        providers: providersRaw ? providersRaw.split(",").filter(Boolean) : [],
-        minImdb,
-        includeIncomplete,
-        yearFrom,
-        yearTo,
-        runtime,
-        sort,
-        page,
-        limit: 16,
-      }),
-      queryMovies({ sort: "popular", limit: 5, onlyWithPoster: true }),
-      queryMovies({ sort: "imdb_desc", limit: 10, onlyWithPoster: true, minVotes: 50000 }),
-      prisma.movieCache.findMany({
-        where: { id: { in: editorialIds } },
-      }),
-      prisma.comment.findMany({
-        where: { isHidden: false, parentId: null },
-        orderBy: [{ upvotesCount: "desc" }, { createdAt: "desc" }],
-        take: 3,
-        include: {
-          user: { select: { username: true } },
-          movie: { select: { id: true, title: true, releaseYear: true } },
-        },
-      }),
-    ]);
+  const [
+    initialResult,
+    featuredResult,
+    topImdbResult,
+    trending2026Result,
+    communityTopResult,
+    editorialRows,
+    recentReviewRows,
+  ] = await Promise.all([
+    queryMovies({
+      q,
+      genres: genresRaw ? genresRaw.split(",").filter(Boolean) : [],
+      providers: providersRaw ? providersRaw.split(",").filter(Boolean) : [],
+      minImdb,
+      includeIncomplete,
+      yearFrom,
+      yearTo,
+      runtime,
+      sort,
+      page,
+      limit: 16,
+    }),
+    queryMovies({ sort: "popular", limit: 5, onlyWithPoster: true }),
+    queryMovies({ sort: "imdb_desc", limit: 10, onlyWithPoster: true, minVotes: 50000 }),
+    queryMovies({
+      yearFrom: 2026,
+      yearTo: 2026,
+      sort: "popular",
+      limit: 12,
+      onlyWithPoster: true,
+    }),
+    queryMovies({
+      sort: "community_desc",
+      minVotes: 15000,
+      limit: 12,
+      onlyWithPoster: true,
+    }),
+    prisma.movieCache.findMany({
+      where: { id: { in: editorialIds } },
+    }),
+    prisma.comment.findMany({
+      where: { isHidden: false, parentId: null },
+      orderBy: [{ upvotesCount: "desc" }, { createdAt: "desc" }],
+      take: 3,
+      include: {
+        user: { select: { username: true } },
+        movie: { select: { id: true, title: true, releaseYear: true } },
+      },
+    }),
+  ]);
 
   const editorialMap = new Map(editorialRows.map((r) => [r.id, mapCacheToDTO(r)]));
 
@@ -192,12 +213,30 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       {/* IMDb Top 10 Yatay Sinema Şeridi */}
       <TopImdbRow movies={topImdbResult.items} />
 
+      {/* 2026'nın En Çok Konuşulanları Yatay Vitrini */}
+      <HorizontalMovieRail
+        title="2026'nın En Çok Konuşulanları"
+        subtitle="Bu yılın en çok oy alan, öne çıkan güncel yapımları"
+        movies={trending2026Result.items}
+        href="/?yearFrom=2026&yearTo=2026&sort=popular#kesfet"
+        icon="flame"
+      />
+
       {/* Editör Seçkileri, Günün Filmi, Sinema Rehberi & Topluluk İncelemeleri */}
       <EditorialShowcase
         movieOfTheDay={movieOfTheDay}
         collections={collectionsWithPosters}
         guides={guidesWithCovers}
         recentReviews={recentReviews}
+      />
+
+      {/* Topluluğun En Yüksek Puan Verdikleri Yatay Vitrini */}
+      <HorizontalMovieRail
+        title="Topluluğun En Yüksek Puan Verdikleri"
+        subtitle="SineKeşif üyelerinin en beğendiği ve en yüksek oy verdiği filmler"
+        movies={communityTopResult.items}
+        href="/?sort=community_desc#kesfet"
+        icon="sparkles"
       />
 
       {/* Gelişmiş Filtreleme & Sıralama Kataloğu */}

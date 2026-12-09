@@ -16,11 +16,14 @@ export function MoviePoster({
   alt,
   year,
   className = "",
+  priority = false,
 }: MoviePosterProps) {
   const [failed, setFailed] = useState(!src);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     setFailed(!src);
+    setLoaded(false);
   }, [src]);
 
   if (failed) {
@@ -42,9 +45,10 @@ export function MoviePoster({
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={priority ? "eager" : "lazy"}
+      onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}
-      className={className}
+      className={`${!loaded ? "poster-shimmer" : ""} ${className}`}
     />
   );
 }

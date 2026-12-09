@@ -1,9 +1,25 @@
 import type { Metadata } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/components/providers/AppProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
+import { BackToTop } from "@/components/layout/BackToTop";
 import { buildWebsiteJsonLd, getSiteUrl, serializeJsonLd } from "@/lib/seo";
+
+const inter = Inter({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin", "latin-ext"],
+  weight: ["600", "700", "800"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 const siteUrl = getSiteUrl();
 
@@ -35,8 +51,11 @@ export default function RootLayout({
 }>) {
   const websiteJsonLd = buildWebsiteJsonLd();
   return (
-    <html lang="tr" className="dark">
-      <body className="min-h-screen flex flex-col font-sans">
+    <html
+      lang="tr"
+      className={`dark ${inter.variable} ${plusJakarta.variable}`}
+    >
+      <body className="min-h-screen flex flex-col font-sans cinema-grain">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd) }}
@@ -47,6 +66,8 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          <MobileBottomNav />
+          <BackToTop />
         </AppProvider>
       </body>
     </html>

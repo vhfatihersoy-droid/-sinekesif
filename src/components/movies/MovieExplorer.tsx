@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   SlidersHorizontal,
@@ -11,6 +12,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Search,
+  LayoutGrid,
+  List,
+  Play,
+  Bookmark,
+  BookmarkCheck,
+  Clock,
+  MessageSquare,
 } from "lucide-react";
 import {
   ALL_GENRES,
@@ -21,6 +29,9 @@ import {
   type SortOption,
 } from "@/types/movie";
 import { MovieCard } from "@/components/movies/MovieCard";
+import { MoviePoster } from "@/components/movies/MoviePoster";
+import { useApp } from "@/components/providers/AppProvider";
+import { formatRuntime } from "@/lib/utils";
 
 interface MovieExplorerProps {
   initialMovies: MovieDTO[];
@@ -35,6 +46,7 @@ export function MovieExplorer({
 }: MovieExplorerProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { openTrailer, toggleMovieList, isInList } = useApp();
 
   // URL parametrelerinden başlangıç değerlerini oku
   const [q, setQ] = useState(searchParams.get("q") ?? "");
@@ -73,6 +85,7 @@ export function MovieExplorer({
   const [totalPages, setTotalPages] = useState<number>(initialTotalPages);
   const [loading, setLoading] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(true);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [hasInteracted, setHasInteracted] = useState(false);
 
   // URL değiştiğinde (ör. Navbar araması veya Hızlı Keşif pilleri) filtreleri senkronize et
@@ -239,30 +252,66 @@ export function MovieExplorer({
           )}
         </div>
 
-        {/* Sıralama Seçici */}
-        <div className="flex items-center gap-2">
-          <ArrowUpDown className="h-4 w-4 text-amber-400 shrink-0" />
-          <label htmlFor="sort-select" className="text-xs font-medium text-zinc-400 shrink-0">
-            Sırala:
-          </label>
-          <select
-            id="sort-select"
-            value={sort}
-            onChange={(e) => {
-              setHasInteracted(true);
-              setPage(1);
-              setSort(e.target.value as SortOption);
-            }}
-            className="rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-sm font-medium text-zinc-100 focus:border-amber-400/60 focus:outline-none"
+        {/* Görünüm & Sıralama Seçici */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Izgara / Liste Geçişi */}
+          <div
+            role="group"
+            aria-label="Görünüm modu"
+            className="inline-flex items-center rounded-xl border border-white/10 bg-zinc-950 p-1"
           >
-            {(Object.entries(SORT_LABELS) as [SortOption, string][]).map(
-              ([val, label]) => (
-                <option key={val} value={val} className="bg-zinc-950 text-zinc-100">
-                  {label}
-                </option>
-              )
-            )}
-          </select>
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              title="Izgara Görünümü"
+              aria-label="Izgara Görünümü"
+              className={`rounded-lg p-1.5 transition ${
+                viewMode === "grid"
+                  ? "bg-amber-400 text-black shadow-sm"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              title="Liste Görünümü"
+              aria-label="Liste Görünümü"
+              className={`rounded-lg p-1.5 transition ${
+                viewMode === "list"
+                  ? "bg-amber-400 text-black shadow-sm"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              <List className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <ArrowUpDown className="h-4 w-4 text-amber-400 shrink-0" />
+            <label htmlFor="sort-select" className="text-xs font-medium text-zinc-400 shrink-0">
+              Sırala:
+            </label>
+            <select
+              id="sort-select"
+              value={sort}
+              onChange={(e) => {
+                setHasInteracted(true);
+                setPage(1);
+                setSort(e.target.value as SortOption);
+              }}
+              className="rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-sm font-medium text-zinc-100 focus:border-amber-400/60 focus:outline-none"
+            >
+              {(Object.entries(SORT_LABELS) as [SortOption, string][]).map(
+                ([val, label]) => (
+                  <option key={val} value={val} className="bg-zinc-950 text-zinc-100">
+                    {label}
+                  </option>
+                )
+              )}
+            </select>
+          </div>
         </div>
       </div>
 
@@ -464,23 +513,41 @@ export function MovieExplorer({
         </div>
       )}
 
-      {/* Film Grid veya Skeleton / Boş Durum */}
+      {/* Film Grid / Liste veya Skeleton / Boş Durum */}
       {loading ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div
-              key={i}
-              className="overflow-hidden rounded-2xl border border-white/10 bg-[#121218] animate-pulse"
-            >
-              <div className="aspect-[2/3] w-full bg-zinc-800/70" />
-              <div className="space-y-2 p-3.5">
-                <div className="h-3 w-1/3 rounded bg-zinc-800" />
-                <div className="h-4 w-3/4 rounded bg-zinc-800" />
-                <div className="h-3 w-1/2 rounded bg-zinc-800" />
+        viewMode === "list" ? (
+          <div className="space-y-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex gap-4 rounded-2xl border border-white/10 bg-[#121218] p-4 animate-pulse"
+              >
+                <div className="h-32 w-24 shrink-0 rounded-xl bg-zinc-800/70" />
+                <div className="flex-1 space-y-2.5 py-1">
+                  <div className="h-5 w-1/3 rounded bg-zinc-800" />
+                  <div className="h-3 w-1/2 rounded bg-zinc-800" />
+                  <div className="h-10 w-full rounded bg-zinc-800/60" />
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={i}
+                className="overflow-hidden rounded-2xl border border-white/10 bg-[#121218] animate-pulse"
+              >
+                <div className="aspect-[2/3] w-full bg-zinc-800/70" />
+                <div className="space-y-2 p-3.5">
+                  <div className="h-3 w-1/3 rounded bg-zinc-800" />
+                  <div className="h-4 w-3/4 rounded bg-zinc-800" />
+                  <div className="h-3 w-1/2 rounded bg-zinc-800" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )
       ) : movies.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#121218] py-16 text-center px-4">
           <Film className="mb-3 h-12 w-12 text-zinc-600" />
@@ -498,6 +565,141 @@ export function MovieExplorer({
             <RotateCcw className="h-4 w-4" />
             Tüm Filtreleri Temizle
           </button>
+        </div>
+      ) : viewMode === "list" ? (
+        <div className="space-y-3">
+          {movies.map((movie) => {
+            const inWatchlist = isInList(movie.id, "WATCHLIST");
+            const showDirector =
+              movie.director &&
+              movie.director !== "IMDb Kayıtlı" &&
+              movie.director !== "Bilinmiyor";
+            const primaryDirector = showDirector
+              ? movie.director.split(",")[0].trim()
+              : "";
+
+            return (
+              <article
+                key={movie.id}
+                className="group flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#121218] p-4 transition hover:border-amber-400/40 hover:bg-[#161620] sm:flex-row sm:items-center"
+              >
+                <Link
+                  href={`/film/${movie.id}`}
+                  className="relative h-44 w-32 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-zinc-900 sm:h-36 sm:w-24"
+                >
+                  <MoviePoster
+                    src={movie.posterUrl}
+                    alt={movie.title}
+                    year={movie.releaseYear}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                </Link>
+
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href={`/film/${movie.id}`}
+                      className="font-display text-base font-extrabold text-white transition hover:text-amber-400 sm:text-lg"
+                    >
+                      {movie.title}
+                    </Link>
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-[#F5C518]/15 px-2 py-0.5 text-xs font-extrabold text-[#F5C518] ring-1 ring-[#F5C518]/35">
+                      <Star className="h-3 w-3 fill-[#F5C518]" />
+                      {movie.imdbRating.toFixed(1)}
+                    </span>
+                    {movie.communityRating > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-300 ring-1 ring-emerald-500/30">
+                        ★ {movie.communityRating.toFixed(1)} Topluluk
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                    <span>{movie.releaseYear}</span>
+                    <span>•</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {formatRuntime(movie.runtime)}
+                    </span>
+                    {showDirector && (
+                      <>
+                        <span>•</span>
+                        <span>
+                          Yönetmen:{" "}
+                          <Link
+                            href={`/kisi/${encodeURIComponent(primaryDirector)}`}
+                            className="font-semibold text-zinc-200 transition hover:text-amber-400 hover:underline"
+                          >
+                            {movie.director}
+                          </Link>
+                        </span>
+                      </>
+                    )}
+                    <span>•</span>
+                    <span className="inline-flex items-center gap-1">
+                      <MessageSquare className="h-3 w-3" />
+                      {movie.commentCount} yorum
+                    </span>
+                  </div>
+
+                  <p className="line-clamp-2 text-xs leading-relaxed text-zinc-300 sm:text-sm">
+                    {movie.overview}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    {movie.genres.slice(0, 4).map((g) => (
+                      <span
+                        key={g}
+                        className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] font-medium text-zinc-300"
+                      >
+                        {g}
+                      </span>
+                    ))}
+                    {movie.providers.slice(0, 2).map((p) => (
+                      <span
+                        key={p}
+                        className="rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300"
+                      >
+                        {p}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2 sm:flex-col sm:items-stretch">
+                  <button
+                    type="button"
+                    onClick={() => openTrailer(movie)}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-500 sm:flex-initial"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    Fragman
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void toggleMovieList(movie.id, "WATCHLIST")}
+                    className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition sm:flex-initial ${
+                      inWatchlist
+                        ? "border-amber-400 bg-amber-400 text-black"
+                        : "border-white/15 bg-white/5 text-zinc-200 hover:bg-white/10"
+                    }`}
+                  >
+                    {inWatchlist ? (
+                      <>
+                        <BookmarkCheck className="h-3.5 w-3.5" />
+                        Listemde
+                      </>
+                    ) : (
+                      <>
+                        <Bookmark className="h-3.5 w-3.5" />
+                        Listeye Ekle
+                      </>
+                    )}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">

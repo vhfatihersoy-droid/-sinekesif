@@ -5,7 +5,7 @@ import { Clapperboard } from "lucide-react";
 export function Footer() {
   return (
     <footer className="mt-20 border-t border-white/10 bg-[#0b0b0f]">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-zinc-400 sm:flex-row sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 pb-24 pt-8 text-sm text-zinc-400 sm:flex-row sm:px-6 lg:pb-8">
         <div className="flex items-center gap-2">
           <Clapperboard className="h-4 w-4 text-amber-400" />
           <span className="font-semibold text-zinc-200">SineKeşif</span>

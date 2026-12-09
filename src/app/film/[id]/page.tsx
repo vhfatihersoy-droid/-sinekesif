@@ -19,6 +19,7 @@ import { formatRuntime, formatVotes } from "@/lib/utils";
 import { MoviePoster } from "@/components/movies/MoviePoster";
 import { MovieDetailActions } from "@/components/movies/MovieDetailActions";
 import { InlineTrailerPlayer } from "@/components/movies/InlineTrailerPlayer";
+import { RatingBreakdown } from "@/components/movies/RatingBreakdown";
 import { CommentSection } from "@/components/comments/CommentSection";
 import { MovieCard } from "@/components/movies/MovieCard";
 import {
@@ -76,7 +77,7 @@ export default async function MovieDetailPage({ params }: PageProps) {
   const movie = await getCachedMovieById(movieId);
   if (!movie) notFound();
 
-  const [similarMovies, sessionUser, directorRows] = await Promise.all([
+  const [similarMovies, sessionUser, directorRows, ratingGroups] = await Promise.all([
     getSimilarMovies(movie),
     getSessionUser(),
     movie.director && movie.director !== "IMDb Kayıtlı" && movie.director !== "Bilinmiyor"
@@ -90,7 +91,21 @@ export default async function MovieDetailPage({ params }: PageProps) {
           take: 4,
         })
       : Promise.resolve([]),
+    prisma.comment.groupBy({
+      by: ["rating"],
+      where: {
+        movieId: movie.id,
+        parentId: null,
+        isHidden: false,
+        rating: { not: null },
+      },
+      _count: { id: true },
+    }),
   ]);
+
+  const ratingDistribution = ratingGroups
+    .filter((g): g is typeof g & { rating: number } => typeof g.rating === "number")
+    .map((g) => ({ rating: g.rating, count: g._count.id }));
 
   const directorMovies = directorRows.map(mapCacheToDTO);
 
@@ -188,15 +203,19 @@ export default async function MovieDetailPage({ params }: PageProps) {
         </div>
 
         <div className="relative z-10 grid gap-8 p-6 sm:p-10 lg:grid-cols-12">
-          {/* Sol Poster */}
+          {/* Sol Poster + Ambient Halo */}
           <div className="lg:col-span-3 flex justify-center lg:justify-start">
-            <div className="w-56 lg:w-full overflow-hidden rounded-2xl border border-white/15 shadow-2xl shadow-black/70">
-              <MoviePoster
-                src={movie.posterUrl}
-                alt={movie.title}
-                year={movie.releaseYear}
-                className="aspect-[2/3] w-full object-cover"
-              />
+            <div className="relative w-56 lg:w-full">
+              <div className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-rose-600/30 via-amber-400/20 to-indigo-500/20 blur-2xl opacity-80" />
+              <div className="relative overflow-hidden rounded-2xl border border-white/20 shadow-2xl shadow-black/70">
+                <MoviePoster
+                  src={movie.posterUrl}
+                  alt={movie.title}
+                  year={movie.releaseYear}
+                  priority
+                  className="aspect-[2/3] w-full object-cover"
+                />
+              </div>
             </div>
           </div>
 
@@ -323,9 +342,9 @@ export default async function MovieDetailPage({ params }: PageProps) {
         </div>
       </section>
 
-      {/* Fragman + Kadro & Platformlar */}
+      {/* Fragman & Puan Analizi + Kadro & Platformlar */}
       <div className="grid gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-8">
+        <div className="lg:col-span-8 space-y-6">
           <InlineTrailerPlayer
             movieId={movie.id}
             title={movie.title}
@@ -333,6 +352,14 @@ export default async function MovieDetailPage({ params }: PageProps) {
             releaseYear={movie.releaseYear}
             trailers={movie.trailers}
             backdropUrl={movie.backdropUrl || movie.posterUrl}
+          />
+
+          <RatingBreakdown
+            imdbRating={movie.imdbRating}
+            imdbVotes={movie.imdbVotes}
+            communityRating={movie.communityRating}
+            commentCount={movie.commentCount}
+            distribution={ratingDistribution}
           />
         </div>
 

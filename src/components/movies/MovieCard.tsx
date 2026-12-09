@@ -7,6 +7,7 @@ import {
   Play,
   Bookmark,
   BookmarkCheck,
+  Heart,
   Clock,
   MessageSquare,
 } from "lucide-react";
@@ -22,9 +23,10 @@ interface MovieCardProps {
 export function MovieCard({ movie }: MovieCardProps) {
   const { openTrailer, toggleMovieList, isInList } = useApp();
   const inWatchlist = isInList(movie.id, "WATCHLIST");
+  const isFavorite = isInList(movie.id, "FAVORITE");
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121218] transition duration-300 hover:-translate-y-1 hover:border-amber-400/40 hover:shadow-2xl hover:shadow-black/60">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121218] transition duration-300 hover:-translate-y-1 hover:border-amber-400/45 hover:shadow-2xl hover:shadow-rose-950/30">
       {/* Poster Alanı */}
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-zinc-900">
         <Link href={`/film/${movie.id}`} className="block h-full w-full">
@@ -44,23 +46,38 @@ export function MovieCard({ movie }: MovieCardProps) {
           <span className="text-[10px] font-semibold text-zinc-300">IMDb</span>
         </div>
 
-        {/* Tek Tıkla İzleme Listesi */}
-        <button
-          type="button"
-          onClick={() => void toggleMovieList(movie.id, "WATCHLIST")}
-          title={inWatchlist ? "İzleme Listesinden Çıkar" : "İzleme Listesine Ekle"}
-          className={`absolute right-3 top-3 rounded-lg p-2 backdrop-blur-md transition ${
-            inWatchlist
-              ? "bg-amber-400 text-black shadow-lg"
-              : "bg-black/70 text-zinc-200 ring-1 ring-white/15 hover:bg-black/90 hover:text-amber-400"
-          }`}
-        >
-          {inWatchlist ? (
-            <BookmarkCheck className="h-4 w-4" />
-          ) : (
-            <Bookmark className="h-4 w-4" />
-          )}
-        </button>
+        {/* Tek Tıkla İzleme Listesi & Favori */}
+        <div className="absolute right-3 top-3 flex flex-col gap-1.5">
+          <button
+            type="button"
+            onClick={() => void toggleMovieList(movie.id, "WATCHLIST")}
+            title={inWatchlist ? "İzleme Listesinden Çıkar" : "İzleme Listesine Ekle"}
+            className={`rounded-lg p-2 backdrop-blur-md transition ${
+              inWatchlist
+                ? "bg-amber-400 text-black shadow-lg"
+                : "bg-black/70 text-zinc-200 ring-1 ring-white/15 hover:bg-black/90 hover:text-amber-400"
+            }`}
+          >
+            {inWatchlist ? (
+              <BookmarkCheck className="h-4 w-4" />
+            ) : (
+              <Bookmark className="h-4 w-4" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void toggleMovieList(movie.id, "FAVORITE")}
+            title={isFavorite ? "Favorilerden Çıkar" : "Favorilere Ekle"}
+            className={`rounded-lg p-2 backdrop-blur-md transition ${
+              isFavorite
+                ? "bg-rose-600 text-white shadow-lg"
+                : "bg-black/70 text-zinc-200 ring-1 ring-white/15 opacity-0 group-hover:opacity-100 hover:bg-black/90 hover:text-rose-400"
+            }`}
+          >
+            <Heart className={`h-4 w-4 ${isFavorite ? "fill-current" : ""}`} />
+          </button>
+        </div>
 
         {/* Hover Fragman Butonu (kayıtlı değilse açıldığında otomatik bulunur) */}
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-[#121218] via-black/70 to-transparent p-3 pt-10 opacity-95 transition sm:opacity-0 sm:group-hover:opacity-100">

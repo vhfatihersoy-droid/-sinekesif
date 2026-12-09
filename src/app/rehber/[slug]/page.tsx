@@ -8,6 +8,7 @@ import { getGuideBySlug } from "@/lib/collections";
 import { mapCacheToDTO } from "@/lib/services/movie-service";
 import { MoviePoster } from "@/components/movies/MoviePoster";
 import { MovieCard } from "@/components/movies/MovieCard";
+import { ReadingProgressBar } from "@/components/layout/ReadingProgressBar";
 import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
@@ -68,6 +69,7 @@ export default async function RehberDetayPage({ params }: PageProps) {
 
   return (
     <article className="mx-auto max-w-4xl space-y-10">
+      <ReadingProgressBar />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }}
