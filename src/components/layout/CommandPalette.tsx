@@ -7,8 +7,6 @@ import {
   Sparkles,
   Layers,
   BookOpen,
-  Scale,
-  Gamepad2,
   Shuffle,
   Star,
   X,
@@ -18,8 +16,6 @@ import { MoviePoster } from "@/components/movies/MoviePoster";
 
 const SHORTCUTS = [
   { label: "Bugün Ne İzlesem? Sihirbazı", href: "/ne-izlesem", icon: Sparkles },
-  { label: "İki Filmi Karşılaştır", href: "/karsilastir", icon: Scale },
-  { label: "SineYarışma — IMDb Düellosu", href: "/quiz", icon: Gamepad2 },
   { label: "Editör Koleksiyonları", href: "/koleksiyonlar", icon: Layers },
   { label: "Sinema Rehberi & Analizler", href: "/rehber", icon: BookOpen },
 ];

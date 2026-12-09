@@ -17,7 +17,8 @@
     "db:enrich": "tsx scripts/enrich-movies.ts",
     "db:import-updates": "tsx scripts/import-verified-updates.ts",
     "db:localize-tr": "tsx scripts/localize-turkish.ts",
-    "db:enhance-content": "tsx scripts/enhance-catalog-content.ts"
+    "db:enhance-content": "tsx scripts/enhance-catalog-content.ts",
+    "db:rebuild-comments": "tsx scripts/rebuild-realistic-comments.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",

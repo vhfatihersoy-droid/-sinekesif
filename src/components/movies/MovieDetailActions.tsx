@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import {
   Play,
   Bookmark,
@@ -9,7 +8,6 @@ import {
   CheckCircle2,
   Heart,
   ExternalLink,
-  Scale,
   Share2,
 } from "lucide-react";
 import type { MovieDTO } from "@/types/movie";
@@ -48,7 +46,7 @@ export function MovieDetailActions({ movie }: { movie: MovieDTO }) {
       ) : (
         <a
           href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
-            `${movie.originalTitle} ${movie.releaseYear} official trailer`
+            `${movie.title} ${movie.releaseYear} türkçe fragman`
           )}`}
           target="_blank"
           rel="noopener noreferrer"
@@ -114,14 +112,6 @@ export function MovieDetailActions({ movie }: { movie: MovieDTO }) {
         <Heart className={`h-4 w-4 ${isFavorite ? "fill-rose-400" : ""}`} />
         {isFavorite ? "Favorilerimde" : "Favori"}
       </button>
-
-      <Link
-        href={`/karsilastir?a=${movie.id}`}
-        className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-zinc-100 transition hover:border-amber-400/50 hover:bg-white/10"
-      >
-        <Scale className="h-4 w-4 text-amber-400" />
-        Karşılaştır
-      </Link>
 
       <button
         type="button"

@@ -6,10 +6,8 @@ Modern, SEO uyumlu, koyu temalı ve topluluk odaklı film keşif platformu.
 - **Resmi IMDb Veri Seti & Otomatik Günlük Güncelleme (`datasets.imdbws.com`):**
   - IMDb'nin her gün güncellediği resmi `title.basics.tsv.gz` ve `title.ratings.tsv.gz` veri setlerinden son 10 yılın (**2016–2026**) tüm nitelikli filmlerini (binlerce film, gerçek IMDb puanı ve oy sayısı) akış halinde çeker.
   - **Otomatik Güncelleme Kurgusu:** Dahili Next.js arka plan zamanlayıcısı (`src/instrumentation.ts`) her 24 saatte bir otomatik eşitleme yapar; ayrıca `POST /api/cron/imdb-sync` (`CRON_SECRET` korumalı webhook), `npm run db:sync-imdb` CLI komutu ve `/admin` panelinden tek tıkla manuel tetikleme desteklenir.
-- **Zengin Film Kataloğu:** Küratörlü Türkçe klasik & modern filmler + IMDb resmi 2016–2026 arşivi.
-- **İki Filmi Karşılaştır (`/karsilastir`):** IMDb puanı, oy sayısı, Metacritic, süre, ortak türler ve fragmanlarıyla yan yana film düellosu.
-- **SineQuiz (`/quiz`):** IMDb Alt/Üst seri düellosu, yönetmen tahmini ve vizyon yılı sinema bilgi yarışması.
-- **Hızlı Komut Paleti (`⌘K` / `Ctrl+K`):** Her sayfadan anında 16.984 filmde arama, sayfalara atlama ve *"Rastgele IMDb 8.0+ Film Aç"* özelliği.
+- **Zengin Film Kataloğu:** Küratörlü Türkçe klasik & modern filmler + IMDb resmi 2015–2026 arşivi.
+- **Hızlı Komut Paleti (`⌘K` / `Ctrl+K`):** Her sayfadan anında tüm film arşivinde arama, sayfalara atlama ve *"Rastgele IMDb 8.0+ Film Aç"* özelliği.
 - **Editör Seçkileri & Koleksiyonlar (`/koleksiyonlar`):** 8 tematik küratör koleksiyonu (*Zihin Yakan Ters Köşeler, 2024–2026'nın En Çok Konuşulanları, Türk Sineması Ödüllü Seçkisi, Oscar & Cannes Zaferleri* vb.).
 - **Sinema Rehberi & Analizler (`/rehber`):** Yönetmen dosyaları ve tür inceleme makaleleri (içeride geçen filmlerle doğrudan bağlantılı).
 - **Günün Film Önerisi & Topluluk Akışı:** Ana sayfada her gün yenilenen günün filmi kartı ve en çok beğenilen topluluk incelemeleri.
