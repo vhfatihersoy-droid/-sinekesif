@@ -78,6 +78,39 @@ async function main() {
     update: {},
   });
 
+  const thirdUser = await prisma.user.upsert({
+    where: { email: "deniz@sinekesif.com" },
+    create: {
+      email: "deniz@sinekesif.com",
+      username: "DenizY",
+      passwordHash,
+      role: "USER",
+    },
+    update: {},
+  });
+
+  const fourthUser = await prisma.user.upsert({
+    where: { email: "mert@sinekesif.com" },
+    create: {
+      email: "mert@sinekesif.com",
+      username: "MertCine",
+      passwordHash,
+      role: "USER",
+    },
+    update: {},
+  });
+
+  const fifthUser = await prisma.user.upsert({
+    where: { email: "zeynep@sinekesif.com" },
+    create: {
+      email: "zeynep@sinekesif.com",
+      username: "ZeynepFilm",
+      passwordHash,
+      role: "USER",
+    },
+    update: {},
+  });
+
   const existingComments = await prisma.comment.count();
   if (existingComments === 0) {
     const c1 = await prisma.comment.create({
@@ -173,6 +206,143 @@ async function main() {
         { userId: demoUser.id, movieId: 157336, listType: "WATCHED" },
       ],
     });
+  }
+
+  // Ek topluluk incelemeleri (katalog zenginleştirmesi)
+  const totalCommentsNow = await prisma.comment.count();
+  if (totalCommentsNow < 15) {
+    const extraReviews = [
+      {
+        movieId: 872585,
+        userId: thirdUser.id,
+        rating: 9,
+        content:
+          "Üç saatlik bir biyografinin nasıl bu kadar yüksek tansiyonlu bir gerilime dönüşebileceğinin ders kitabı gibi örneği. Ludwig Göransson'un müzikleri ve Trinity testi sahnesi nefes kesici.",
+        isSpoiler: false,
+        upvotesCount: 21,
+      },
+      {
+        movieId: 1184918,
+        userId: fifthUser.id,
+        rating: 10,
+        content:
+          "Son yılların en dokunaklı animasyonu. Sadece çocuklar için değil; ebeveynlik, aidiyet ve empati üzerine yetişkinleri bile gözyaşlarına boğan tablo gibi bir görsel şölen.",
+        isSpoiler: false,
+        upvotesCount: 19,
+      },
+      {
+        movieId: 244786,
+        userId: fourthUser.id,
+        rating: 10,
+        content:
+          "Son 15 dakikadaki konser sahnesi sinema tarihinin en gergin düellolarından biri. J.K. Simmons ekranı adeta domine ediyor.",
+        isSpoiler: false,
+        upvotesCount: 24,
+      },
+      {
+        movieId: 263051,
+        userId: thirdUser.id,
+        rating: 9,
+        content:
+          "Haluk Bilginer ve Melisa Sözen arasındaki gece diyaloğu tek başına bir tiyatro başyapıtı. Kapadokya'nın karlı sessizliği karakterlerin vicdan hesaplaşmasını derinleştiriyor.",
+        isSpoiler: false,
+        upvotesCount: 16,
+      },
+      {
+        movieId: 11324,
+        userId: fourthUser.id,
+        rating: 9,
+        content:
+          "İkinci kez izlediğinizde tüm diyalogların ve bakışların bambaşka bir anlama büründüğü nadir filmlerden. Scorsese atmosfer kurmada benzersiz.",
+        isSpoiler: false,
+        upvotesCount: 15,
+      },
+      {
+        movieId: 11324,
+        userId: fifthUser.id,
+        rating: 9,
+        content:
+          "Finalde Teddy'nin 'Bir canavar olarak yaşamak mı, yoksa iyi bir adam olarak ölmek mi?' cümlesi aslında her şeyi hatırladığını ama bilerek lobotomiyi seçtiğini gösteriyor.",
+        isSpoiler: true,
+        upvotesCount: 22,
+      },
+      {
+        movieId: 1233413,
+        userId: fourthUser.id,
+        rating: 9,
+        content:
+          "Müzik, dönem atmosferi ve korkuyu bu kadar özgün birleştiren çok az film gördüm. Özellikle müzik kulübündeki zamansız dans sahnesi yılın en iyi sinema anı.",
+        isSpoiler: false,
+        upvotesCount: 17,
+      },
+      {
+        movieId: 974576,
+        userId: thirdUser.id,
+        rating: 8,
+        content:
+          "Kapalı kapılar ardındaki bir seçimi politik gerilim ustalık sınıfına çevirmişler. Ralph Fiennes'in sakin ama yıpranmış performansı muazzam.",
+        isSpoiler: false,
+        upvotesCount: 13,
+      },
+      {
+        movieId: 361743,
+        userId: fourthUser.id,
+        rating: 9,
+        content:
+          "Gerçek uçak kokpitlerinde çekilen sahneler CGI yorgunluğuna ilaç gibi geldi. Hem nostaljiye saygılı hem de teknik olarak kusursuz bir aksiyon.",
+        isSpoiler: false,
+        upvotesCount: 20,
+      },
+      {
+        movieId: 313369,
+        userId: fifthUser.id,
+        rating: 9,
+        content:
+          "Renk paleti, koreografi ve o unutulmaz son bakışma... Hayaller ve aşk arasındaki bedeli bundan daha zarif anlatan bir müzikal zor bulunur.",
+        isSpoiler: false,
+        upvotesCount: 18,
+      },
+      {
+        movieId: 475557,
+        userId: thirdUser.id,
+        rating: 9,
+        content:
+          "Joaquin Phoenix'in beden dili ve gülüşündeki çaresizlik izleyiciyi içine çekiyor. Merdiven dansı sahnesi şimdiden sinema ikonu oldu.",
+        isSpoiler: false,
+        upvotesCount: 23,
+      },
+      {
+        movieId: 129,
+        userId: fifthUser.id,
+        rating: 10,
+        content:
+          "Miyazaki'nin hayal gücü sınırsız. Her izleyişte yeni bir detay keşfediyorsun; tren sahnesindeki huzur ve hüzün benzersiz.",
+        isSpoiler: false,
+        upvotesCount: 19,
+      },
+      {
+        movieId: 37165,
+        userId: fourthUser.id,
+        rating: 9,
+        content:
+          "1998'de sosyal medya çağını ve mahremiyetin şova dönüşmesini bu kadar isabetli öngörmesi inanılmaz. Jim Carrey'nin en olgun performanslarından.",
+        isSpoiler: false,
+        upvotesCount: 17,
+      },
+      {
+        movieId: 530915,
+        userId: thirdUser.id,
+        rating: 9,
+        content:
+          "Tek plan hissi veren görüntü yönetmenliği sayesinde kendinizi siperlerin içinde yürüyormuş gibi hissediyorsunuz. Roger Deakins yine büyülemiş.",
+        isSpoiler: false,
+        upvotesCount: 14,
+      },
+    ];
+
+    for (const rev of extraReviews) {
+      await prisma.comment.create({ data: rev });
+    }
   }
 
   // Yorum sayılarını ve topluluk puanlarını senkronize et

@@ -1,9 +1,12 @@
 import React, { Suspense } from "react";
 import Link from "next/link";
 import { Flame, Star, Clock, Sparkles, Clapperboard, Calendar } from "lucide-react";
-import { queryMovies } from "@/lib/services/movie-service";
+import { prisma } from "@/lib/db";
+import { queryMovies, mapCacheToDTO } from "@/lib/services/movie-service";
+import { EDITORIAL_COLLECTIONS, CINEMA_GUIDES } from "@/lib/collections";
 import { HeroBanner } from "@/components/movies/HeroBanner";
 import { TopImdbRow } from "@/components/movies/TopImdbRow";
+import { EditorialShowcase } from "@/components/home/EditorialShowcase";
 import { MovieExplorer } from "@/components/movies/MovieExplorer";
 import type { RuntimeBucket, SortOption } from "@/types/movie";
 
@@ -70,26 +73,99 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const page = parseInt(getStr("page") ?? "1", 10) || 1;
   const includeIncomplete = getStr("allArchive") === "1";
 
-  const [initialResult, featuredResult, topImdbResult] = await Promise.all([
-    queryMovies({
-      q,
-      genres: genresRaw ? genresRaw.split(",").filter(Boolean) : [],
-      providers: providersRaw ? providersRaw.split(",").filter(Boolean) : [],
-      minImdb,
-      includeIncomplete,
-      yearFrom,
-      yearTo,
-      runtime,
-      sort,
-      page,
-      limit: 16,
-    }),
-    queryMovies({ sort: "popular", limit: 5, onlyWithPoster: true }),
-    queryMovies({ sort: "imdb_desc", limit: 10, onlyWithPoster: true, minVotes: 50000 }),
-  ]);
+  const featuredCollections = EDITORIAL_COLLECTIONS.slice(0, 4);
+  const featuredGuides = CINEMA_GUIDES.slice(0, 2);
+  const editorialIds = Array.from(
+    new Set([
+      ...featuredCollections.flatMap((c) => c.movieIds),
+      ...featuredGuides.map((g) => g.coverMovieId),
+    ])
+  );
+
+  const [initialResult, featuredResult, topImdbResult, editorialRows, recentReviewRows] =
+    await Promise.all([
+      queryMovies({
+        q,
+        genres: genresRaw ? genresRaw.split(",").filter(Boolean) : [],
+        providers: providersRaw ? providersRaw.split(",").filter(Boolean) : [],
+        minImdb,
+        includeIncomplete,
+        yearFrom,
+        yearTo,
+        runtime,
+        sort,
+        page,
+        limit: 16,
+      }),
+      queryMovies({ sort: "popular", limit: 5, onlyWithPoster: true }),
+      queryMovies({ sort: "imdb_desc", limit: 10, onlyWithPoster: true, minVotes: 50000 }),
+      prisma.movieCache.findMany({
+        where: { id: { in: editorialIds } },
+      }),
+      prisma.comment.findMany({
+        where: { isHidden: false, parentId: null },
+        orderBy: [{ upvotesCount: "desc" }, { createdAt: "desc" }],
+        take: 3,
+        include: {
+          user: { select: { username: true } },
+          movie: { select: { id: true, title: true, releaseYear: true } },
+        },
+      }),
+    ]);
+
+  const editorialMap = new Map(editorialRows.map((r) => [r.id, mapCacheToDTO(r)]));
+
+  // Günün Filmi (takvim gününe göre Top 10 içinden döngüsel seçim)
+  const dayOfYear = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
+  const movieOfTheDay =
+    topImdbResult.items.length > 0
+      ? topImdbResult.items[dayOfYear % topImdbResult.items.length]
+      : featuredResult.items[0] ?? null;
+
+  const collectionsWithPosters = featuredCollections.map((col) => {
+    const items = col.movieIds
+      .map((id) => editorialMap.get(id))
+      .filter((m): m is NonNullable<typeof m> => Boolean(m));
+    const avgImdb =
+      items.length > 0
+        ? (items.reduce((s, m) => s + m.imdbRating, 0) / items.length).toFixed(1)
+        : "8.2";
+    return {
+      ...col,
+      posters: items.slice(0, 3).map((m) => ({
+        id: m.id,
+        title: m.title,
+        posterUrl: m.posterUrl,
+        releaseYear: m.releaseYear,
+      })),
+      avgImdb,
+      count: items.length,
+    };
+  });
+
+  const guidesWithCovers = featuredGuides.map((g) => {
+    const cover = editorialMap.get(g.coverMovieId);
+    return {
+      ...g,
+      coverUrl: cover?.backdropUrl || cover?.posterUrl || "",
+    };
+  });
+
+  const recentReviews = recentReviewRows.map((r) => ({
+    id: r.id,
+    movieId: r.movie.id,
+    movieTitle: r.movie.title,
+    movieYear: r.movie.releaseYear,
+    username: r.user.username,
+    rating: r.rating,
+    content: r.content,
+    isSpoiler: r.isSpoiler,
+    upvotesCount: r.upvotesCount,
+    createdAt: r.createdAt.toISOString(),
+  }));
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       {/* Çoklu Slayt Sinematik Hero */}
       <HeroBanner movies={featuredResult.items} />
 
@@ -115,6 +191,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       {/* IMDb Top 10 Yatay Sinema Şeridi */}
       <TopImdbRow movies={topImdbResult.items} />
+
+      {/* Editör Seçkileri, Günün Filmi, Sinema Rehberi & Topluluk İncelemeleri */}
+      <EditorialShowcase
+        movieOfTheDay={movieOfTheDay}
+        collections={collectionsWithPosters}
+        guides={guidesWithCovers}
+        recentReviews={recentReviews}
+      />
 
       {/* Gelişmiş Filtreleme & Sıralama Kataloğu */}
       <Suspense

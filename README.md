@@ -7,6 +7,9 @@ Modern, SEO uyumlu, koyu temalı ve topluluk odaklı film keşif platformu.
   - IMDb'nin her gün güncellediği resmi `title.basics.tsv.gz` ve `title.ratings.tsv.gz` veri setlerinden son 10 yılın (**2016–2026**) tüm nitelikli filmlerini (binlerce film, gerçek IMDb puanı ve oy sayısı) akış halinde çeker.
   - **Otomatik Güncelleme Kurgusu:** Dahili Next.js arka plan zamanlayıcısı (`src/instrumentation.ts`) her 24 saatte bir otomatik eşitleme yapar; ayrıca `POST /api/cron/imdb-sync` (`CRON_SECRET` korumalı webhook), `npm run db:sync-imdb` CLI komutu ve `/admin` panelinden tek tıkla manuel tetikleme desteklenir.
 - **Zengin Film Kataloğu:** Küratörlü Türkçe klasik & modern filmler + IMDb resmi 2016–2026 arşivi.
+- **Editör Seçkileri & Koleksiyonlar (`/koleksiyonlar`):** 8 tematik küratör koleksiyonu (*Zihin Yakan Ters Köşeler, 2024–2026'nın En Çok Konuşulanları, Türk Sineması Ödüllü Seçkisi, Oscar & Cannes Zaferleri* vb.).
+- **Sinema Rehberi & Analizler (`/rehber`):** Yönetmen dosyaları ve tür inceleme makaleleri (içeride geçen filmlerle doğrudan bağlantılı).
+- **Günün Film Önerisi & Topluluk Akışı:** Ana sayfada her gün yenilenen günün filmi kartı ve en çok beğenilen topluluk incelemeleri.
 - **Sinematik Ana Sayfa:** 5 slaytlık otomatik dönen Hero Carousel, **IMDb Top 10** yatay sinema şeridi ve tek tıkla **Hızlı Keşif** kısayolları.
 - **Gelişmiş Keşif, Filtreleme ve Sıralama:** IMDb puanı, topluluk puanı, popülerlik, en çok yorumlananlar, vizyon yılı ve süreye göre 9 sıralama seçeneği; çoklu tür, minimum IMDb, yıl aralığı, süre ve dijital platform (`Netflix`, `Prime Video`, `Disney+`, `MUBI`, `BluTV`, `Apple TV+`) filtreleri — URL query parametreleriyle paylaşılabilir.
 - **Fragman Deneyimi:** Film kartlarından tek tıkla açılan çoklu YouTube fragman modalı ve detay sayfasında gecikmesiz gömülü oynatıcı.

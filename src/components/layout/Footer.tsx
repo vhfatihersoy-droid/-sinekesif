@@ -12,9 +12,15 @@ export function Footer() {
           <span className="text-zinc-600">•</span>
           <span>Sinema severler için akıllı film keşif platformu</span>
         </div>
-        <div className="flex items-center gap-5 text-xs">
+        <div className="flex flex-wrap items-center gap-5 text-xs">
           <Link href="/" className="hover:text-white transition">
             Keşfet
+          </Link>
+          <Link href="/koleksiyonlar" className="hover:text-white transition">
+            Koleksiyonlar
+          </Link>
+          <Link href="/rehber" className="hover:text-white transition">
+            Sinema Rehberi
           </Link>
           <Link href="/ne-izlesem" className="hover:text-white transition">
             Ne İzlesem?
