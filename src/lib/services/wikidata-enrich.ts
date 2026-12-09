@@ -320,6 +320,7 @@ export interface BulkEnrichResult {
 export async function enrichTopImdbMovies(options: {
   limit?: number;
   minVotes?: number;
+  releaseYear?: number;
   onProgress?: (msg: string) => void;
 } = {}): Promise<BulkEnrichResult> {
   const start = Date.now();
@@ -332,6 +333,7 @@ export async function enrichTopImdbMovies(options: {
       posterUrl: "",
       imdbId: { not: null },
       imdbVotes: { gte: minVotes },
+      ...(options.releaseYear ? { releaseYear: options.releaseYear } : {}),
     },
     orderBy: [{ imdbVotes: "desc" }, { imdbRating: "desc" }],
     take: limit,

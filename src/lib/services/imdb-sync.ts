@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import zlib from "node:zlib";
 import readline from "node:readline";
 import { Readable } from "node:stream";
@@ -39,6 +40,9 @@ export interface ImdbSyncOptions {
   yearTo?: number;
   minVotes?: number;
   source?: string;
+  skipAutoEnrich?: boolean;
+  localRatingsPath?: string;
+  localBasicsPath?: string;
 }
 
 export interface ImdbSyncResult {
@@ -91,7 +95,22 @@ function inferAudience(genres: string[]): string[] {
   return ["tek", "arkadas"];
 }
 
-async function openGzipLineStream(url: string): Promise<readline.Interface> {
+async function openGzipLineStream(
+  url: string,
+  localPath?: string
+): Promise<readline.Interface> {
+  const gunzip = zlib.createGunzip();
+
+  if (localPath && fs.existsSync(localPath)) {
+    const fileStream = fs.createReadStream(localPath);
+    fileStream.on("error", (err) => gunzip.destroy(err));
+    fileStream.pipe(gunzip);
+    return readline.createInterface({
+      input: gunzip,
+      crlfDelay: Infinity,
+    });
+  }
+
   const res = await fetch(url, {
     headers: { "User-Agent": "SineKesif/1.0 (Official IMDb Dataset Sync)" },
     cache: "no-store",
@@ -102,7 +121,7 @@ async function openGzipLineStream(url: string): Promise<readline.Interface> {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const nodeReadable = Readable.fromWeb(res.body as any);
-  const gunzip = zlib.createGunzip();
+  nodeReadable.on("error", (err) => gunzip.destroy(err));
   nodeReadable.pipe(gunzip);
 
   return readline.createInterface({
@@ -287,7 +306,10 @@ export async function syncOfficialImdbDataset(
 
       // 2. Resmi title.ratings.tsv.gz dosyasını akış halinde oku
       const ratingsMap = new Map<string, { rating: number; votes: number }>();
-      const ratingsStream = await openGzipLineStream(IMDB_RATINGS_URL);
+      const ratingsStream = await openGzipLineStream(
+        IMDB_RATINGS_URL,
+        options.localRatingsPath
+      );
       let isHeader = true;
 
       for await (const line of ratingsStream) {
@@ -311,7 +333,10 @@ export async function syncOfficialImdbDataset(
       }
 
       // 3. Resmi title.basics.tsv.gz dosyasını akış halinde oku ve son 10 yıl filmlerini filtrele
-      const basicsStream = await openGzipLineStream(IMDB_BASICS_URL);
+      const basicsStream = await openGzipLineStream(
+        IMDB_BASICS_URL,
+        options.localBasicsPath
+      );
       let basicsHeader = true;
       let moviesScanned = 0;
       let moviesInserted = 0;
@@ -412,12 +437,15 @@ export async function syncOfficialImdbDataset(
       }
 
       // Yeni eklenen popüler filmlerin afiş, özet, kadro ve fragmanlarını otomatik zenginleştir
-      await enrichTopImdbMovies({
-        limit: 70,
-        minVotes: Math.max(5000, minVotes),
-      }).catch((err) => {
-        console.warn("[IMDb Sync] Otomatik zenginleştirme atlandı:", err);
-      });
+      if (!options.skipAutoEnrich) {
+        await enrichTopImdbMovies({
+          limit: 70,
+          minVotes: Math.max(5000, minVotes),
+          ...(yearFrom === yearTo ? { releaseYear: yearFrom } : {}),
+        }).catch((err) => {
+          console.warn("[IMDb Sync] Otomatik zenginleştirme atlandı:", err);
+        });
+      }
 
       const durationSec = Number(((Date.now() - startTime) / 1000).toFixed(1));
 
