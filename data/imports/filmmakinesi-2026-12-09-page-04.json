@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "source": "FilmMakinesi",
+  "date": "2026-12-09",
+  "sourcePage": 4,
+  "pageComplete": false,
+  "counts": {
+    "processed": 13,
+    "newFilmRecords": 2,
+    "trailerChanges": 9,
+    "summaryChanges": 4
+  },
+  "items": [
+    {
+      "imdbId": "tt50969289",
+      "releaseYear": 2026,
+      "title": "Russell Brand: Apaçık Bir Sır",
+      "key": "wiXS3J3LeOA",
+      "newFilm": true
+    },
+    {
+      "imdbId": "tt29256561",
+      "releaseYear": 2026,
+      "title": "Canavar",
+      "key": "5ckqV_uf8E0",
+      "newFilm": false
+    },
+    {
+      "imdbId": "tt10377864",
+      "releaseYear": 2026,
+      "title": "Beware Boiuna",
+      "key": "4fn4UcgzRhg",
+      "newFilm": false
+    },
+    {
+      "imdbId": "tt0120857",
+      "releaseYear": 1999,
+      "title": "Mussolini ile Çay",
+      "originalTitle": "Tea with Mussolini",
+      "summary": "İkinci Dünya Savaşı yaklaşırken, Floransa’da büyüyen bir çocuk ve ona kol kanat geren kadınlar, değişen siyasi ortamda birbirlerine tutunur.",
+      "newFilm": false
+    },
+    {
+      "imdbId": "tt34798706",
+      "releaseYear": 2026,
+      "title": "Extra Geography",
+      "key": "XmMyQD-BDEE",
+      "newFilm": true
+    },
+    {
+      "imdbId": "tt4154796",
+      "releaseYear": 2019,
+      "title": "Avengers: Endgame Encore",
+      "key": "ee1172yeqyE",
+      "newFilm": false
+    },
+    {
+      "imdbId": "tt12969826",
+      "releaseYear": 2021,
+      "title": "Döndür",
+      "originalTitle": "Spin",
+      "summary": "Ailesinin restoranında çalışan Rhea, müziğe ilgisini keşfeder ve sevdiği sesleri kendi DJ setlerinde bir araya getirmeye başlar.",
+      "newFilm": false
+    },
+    {
+      "imdbId": "tt33311069",
+      "releaseYear": 2025,
+      "title": "Amansız",
+      "key": "Avky8dVaqAI",
+      "originalTitle": "Huo zhe yan",
+      "newFilm": false
+    },
+    {
+      "imdbId": "tt15095848",
+      "releaseYear": 2026,
+      "title": "Being Heumann",
+      "key": "CQp2pUXLvJk",
+      "newFilm": false
+    },
+    {
+      "imdbId": "tt34724686",
+      "releaseYear": 2026,
+      "title": "Kavgacılar",
+      "key": "slaaLh7b6wA",
+      "originalTitle": "Bagarre",
+      "newFilm": false
+    },
+    {
+      "imdbId": "tt5502946",
+      "releaseYear": 2016,
+      "title": "Barbie: Uzay Macerası",
+      "originalTitle": "Barbie: Star Light Adventure",
+      "summary": "Yıldızların ışığı azalmaya başlayınca Barbie ve yeni arkadaşları, bunun nedenini öğrenmek için galaksiyi keşfe çıkar.",
+      "newFilm": false
+    },
+    {
+      "imdbId": "tt37675123",
+      "releaseYear": 2026,
+      "title": "Allen",
+      "key": "P8G5Y25W3eA",
+      "newFilm": false
+    },
+    {
+      "imdbId": "tt0808508",
+      "releaseYear": 2006,
+      "title": "Tom ve Jerry Korsanlar Arasında",
+      "originalTitle": "Tom and Jerry: Shiver Me Whiskers",
+      "summary": "Tom ve Jerry’nin bitmeyen kovalamacası bu kez bir korsan gemisine taşınır. Bir hazine haritası, ikisini de açık denizde bir maceraya sürükler.",
+      "newFilm": false
+    }
+  ]
+}
