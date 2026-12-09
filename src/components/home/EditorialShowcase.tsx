@@ -167,9 +167,17 @@ export function EditorialShowcase({
                     {movieOfTheDay.releaseYear} • {formatRuntime(movieOfTheDay.runtime)}
                     {movieOfTheDay.director &&
                     movieOfTheDay.director !== "IMDb Kayıtlı" &&
-                    movieOfTheDay.director !== "Bilinmiyor"
-                      ? ` • ${movieOfTheDay.director}`
-                      : ""}
+                    movieOfTheDay.director !== "Bilinmiyor" && (
+                      <>
+                        {" • "}
+                        <Link
+                          href={`/kisi/${encodeURIComponent(movieOfTheDay.director.split(",")[0].trim())}`}
+                          className="text-zinc-300 transition hover:text-amber-300 hover:underline"
+                        >
+                          {movieOfTheDay.director}
+                        </Link>
+                      </>
+                    )}
                   </p>
                   <p className="text-xs leading-relaxed text-zinc-300 line-clamp-4">
                     {movieOfTheDay.overview}

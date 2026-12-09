@@ -87,7 +87,15 @@ export function HeroBanner({ movies }: HeroBannerProps) {
                 movie.director !== "Bilinmiyor" && (
                   <>
                     <span className="text-zinc-600">•</span>
-                    <span>Yönetmen: {movie.director}</span>
+                    <span>
+                      Yönetmen:{" "}
+                      <Link
+                        href={`/kisi/${encodeURIComponent(movie.director.split(",")[0].trim())}`}
+                        className="font-semibold text-white transition hover:text-amber-400 hover:underline"
+                      >
+                        {movie.director}
+                      </Link>
+                    </span>
                   </>
                 )}
             </p>

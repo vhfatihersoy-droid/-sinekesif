@@ -865,9 +865,12 @@ export function RecommendationWizard() {
                         {hasDirector && (
                           <>
                             <span>•</span>
-                            <span className="truncate max-w-[140px]">
+                            <Link
+                              href={`/kisi/${encodeURIComponent(rec.movie.director.split(",")[0].trim())}`}
+                              className="truncate max-w-[140px] transition hover:text-amber-400 hover:underline"
+                            >
                               {rec.movie.director}
-                            </span>
+                            </Link>
                           </>
                         )}
                       </p>

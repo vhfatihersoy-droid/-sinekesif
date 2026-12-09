@@ -21,6 +21,12 @@ import { MovieDetailActions } from "@/components/movies/MovieDetailActions";
 import { InlineTrailerPlayer } from "@/components/movies/InlineTrailerPlayer";
 import { CommentSection } from "@/components/comments/CommentSection";
 import { MovieCard } from "@/components/movies/MovieCard";
+import {
+  buildBreadcrumbJsonLd,
+  buildMovieJsonLd,
+  getSiteUrl,
+  serializeJsonLd,
+} from "@/lib/seo";
 import type { CommentDTO } from "@/types/movie";
 
 export const dynamic = "force-dynamic";
@@ -42,13 +48,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "Film Bulunamadı" };
   }
 
+  const canonical = `${getSiteUrl()}/film/${movie.id}`;
+
   return {
     title: `${movie.title} (${movie.releaseYear}) — IMDb ${movie.imdbRating.toFixed(1)}`,
     description: movie.overview,
+    alternates: { canonical },
     openGraph: {
       title: `${movie.title} (${movie.releaseYear}) | SineKeşif`,
       description: movie.overview,
-      images: movie.backdropUrl ? [{ url: movie.backdropUrl }] : undefined,
+      url: canonical,
+      images: movie.backdropUrl
+        ? [{ url: movie.backdropUrl }]
+        : movie.posterUrl
+          ? [{ url: movie.posterUrl }]
+          : undefined,
       type: "video.movie",
     },
   };
@@ -127,8 +141,32 @@ export default async function MovieDetailPage({ params }: PageProps) {
     })),
   }));
 
+  const movieJsonLd = buildMovieJsonLd(movie, initialComments);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Ana Sayfa", path: "/" },
+    { name: movie.title, path: `/film/${movie.id}` },
+  ]);
+
+  const directorNames =
+    movie.director &&
+    movie.director !== "IMDb Kayıtlı" &&
+    movie.director !== "Bilinmiyor"
+      ? movie.director
+          .split(",")
+          .map((d) => d.trim())
+          .filter(Boolean)
+      : [];
+
   return (
     <div className="space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(movieJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+      />
       {/* Geri Dön */}
       <Link
         href="/"
@@ -197,13 +235,22 @@ export default async function MovieDetailPage({ params }: PageProps) {
                   <Clock className="h-4 w-4 text-amber-400" />
                   {formatRuntime(movie.runtime)}
                 </span>
-                {movie.director &&
-                  movie.director !== "IMDb Kayıtlı" &&
-                  movie.director !== "Bilinmiyor" && (
-                    <span>
-                      Yönetmen: <strong className="text-white">{movie.director}</strong>
-                    </span>
-                  )}
+                {directorNames.length > 0 && (
+                  <span>
+                    Yönetmen:{" "}
+                    {directorNames.map((dir, i) => (
+                      <React.Fragment key={dir}>
+                        {i > 0 && ", "}
+                        <Link
+                          href={`/kisi/${encodeURIComponent(dir)}`}
+                          className="font-bold text-white transition hover:text-amber-400 hover:underline"
+                        >
+                          {dir}
+                        </Link>
+                      </React.Fragment>
+                    ))}
+                  </span>
+                )}
               </div>
 
               <p className="max-w-3xl text-sm leading-relaxed text-zinc-200 sm:text-base">
@@ -346,17 +393,36 @@ export default async function MovieDetailPage({ params }: PageProps) {
               <ul className="divide-y divide-white/5">
                 {movie.cast.map((actor) => (
                   <li key={actor.name} className="flex items-center justify-between py-2.5 text-xs">
-                    <span className="font-semibold text-white">{actor.name}</span>
+                    <Link
+                      href={`/kisi/${encodeURIComponent(actor.name)}`}
+                      className="font-semibold text-white transition hover:text-amber-400 hover:underline"
+                    >
+                      {actor.name}
+                    </Link>
                     <span className="text-zinc-400 text-right">{actor.character}</span>
                   </li>
                 ))}
               </ul>
             ) : (
               <ul className="divide-y divide-white/5 text-xs">
-                <li className="flex items-center justify-between py-2.5">
-                  <span className="text-zinc-400">Yönetmen</span>
-                  <span className="font-semibold text-white">{movie.director}</span>
-                </li>
+                {directorNames.length > 0 && (
+                  <li className="flex items-center justify-between py-2.5">
+                    <span className="text-zinc-400">Yönetmen</span>
+                    <span className="font-semibold text-white text-right">
+                      {directorNames.map((dir, i) => (
+                        <React.Fragment key={dir}>
+                          {i > 0 && ", "}
+                          <Link
+                            href={`/kisi/${encodeURIComponent(dir)}`}
+                            className="transition hover:text-amber-400 hover:underline"
+                          >
+                            {dir}
+                          </Link>
+                        </React.Fragment>
+                      ))}
+                    </span>
+                  </li>
+                )}
                 <li className="flex items-center justify-between py-2.5">
                   <span className="text-zinc-400">Orijinal Adı</span>
                   <span className="font-semibold text-white text-right">{movie.originalTitle}</span>
@@ -393,10 +459,10 @@ export default async function MovieDetailPage({ params }: PageProps) {
               {movie.director} Yönetmenliğindeki Diğer Filmler
             </h2>
             <Link
-              href={`/?q=${encodeURIComponent(movie.director)}#kesfet`}
+              href={`/kisi/${encodeURIComponent(directorNames[0] ?? movie.director)}`}
               className="text-xs font-semibold text-amber-400 hover:text-amber-300"
             >
-              Tümünü Gör →
+              Tüm Filmografiyi Gör →
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

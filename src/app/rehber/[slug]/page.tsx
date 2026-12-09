@@ -8,6 +8,12 @@ import { getGuideBySlug } from "@/lib/collections";
 import { mapCacheToDTO } from "@/lib/services/movie-service";
 import { MoviePoster } from "@/components/movies/MoviePoster";
 import { MovieCard } from "@/components/movies/MovieCard";
+import {
+  buildArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  getSiteUrl,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -19,9 +25,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const guide = getGuideBySlug(slug);
   if (!guide) return { title: "Yazı Bulunamadı" };
+  const canonical = `${getSiteUrl()}/rehber/${guide.slug}`;
   return {
     title: `${guide.title} — Sinema Rehberi`,
     description: guide.subtitle,
+    alternates: { canonical },
+    openGraph: {
+      title: `${guide.title} | SineKeşif`,
+      description: guide.subtitle,
+      type: "article",
+      url: canonical,
+      publishedTime: guide.publishedAt,
+    },
   };
 }
 
@@ -41,8 +56,26 @@ export default async function RehberDetayPage({ params }: PageProps) {
     .map((id) => byId.get(id))
     .filter((m): m is NonNullable<typeof m> => Boolean(m));
 
+  const articleJsonLd = buildArticleJsonLd(
+    guide,
+    cover?.backdropUrl || cover?.posterUrl || undefined
+  );
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Ana Sayfa", path: "/" },
+    { name: "Sinema Rehberi", path: "/rehber" },
+    { name: guide.title, path: `/rehber/${guide.slug}` },
+  ]);
+
   return (
     <article className="mx-auto max-w-4xl space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+      />
       <Link
         href="/rehber"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-400 transition hover:text-white"

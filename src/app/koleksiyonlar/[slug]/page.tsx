@@ -8,6 +8,12 @@ import { getCollectionBySlug, EDITORIAL_COLLECTIONS } from "@/lib/collections";
 import { mapCacheToDTO } from "@/lib/services/movie-service";
 import { MovieCard } from "@/components/movies/MovieCard";
 import { formatRuntime } from "@/lib/utils";
+import {
+  buildBreadcrumbJsonLd,
+  buildCollectionJsonLd,
+  getSiteUrl,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -19,9 +25,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const col = getCollectionBySlug(slug);
   if (!col) return { title: "Koleksiyon Bulunamadı" };
+  const canonical = `${getSiteUrl()}/koleksiyonlar/${col.slug}`;
   return {
     title: `${col.title} — Film Koleksiyonu`,
     description: col.description,
+    alternates: { canonical },
+    openGraph: {
+      title: `${col.title} | SineKeşif`,
+      description: col.description,
+      url: canonical,
+      type: "website",
+    },
   };
 }
 
@@ -51,8 +65,23 @@ export default async function KoleksiyonDetayPage({ params }: PageProps) {
     (c) => c.slug !== col.slug
   ).slice(0, 3);
 
+  const collectionJsonLd = buildCollectionJsonLd(col, movies);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Ana Sayfa", path: "/" },
+    { name: "Koleksiyonlar", path: "/koleksiyonlar" },
+    { name: col.title, path: `/koleksiyonlar/${col.slug}` },
+  ]);
+
   return (
     <div className="space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(collectionJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+      />
       <Link
         href="/koleksiyonlar"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-400 transition hover:text-white"
