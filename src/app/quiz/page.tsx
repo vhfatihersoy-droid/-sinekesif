@@ -7,7 +7,7 @@ import { SineQuizClient } from "@/components/quiz/SineQuizClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "SineQuiz — IMDb Puan Düellosu ve Sinema Bilgi Yarışması",
+  title: "SineYarışma — IMDb Puan Düellosu ve Sinema Bilgi Yarışması",
   description:
     "Hangi filmin IMDb puanı daha yüksek? Yönetmen ve vizyon yılı sorularıyla sinema bilgini test et!",
 };
@@ -28,7 +28,7 @@ export default async function QuizPage() {
           İnteraktif Sinema Oyunu
         </span>
         <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-          SineQuiz — Sinema Bilgini Test Et
+          SineYarışma — Sinema Bilgini Test Et
         </h1>
         <p className="text-sm text-zinc-400 sm:text-base">
           IMDb Alt/Üst düellosunda seri rekorunu kır ya da yönetmen ve vizyon yılı

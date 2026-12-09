@@ -25,7 +25,7 @@ export function TopImdbRow({ movies }: { movies: MovieDTO[] }) {
         <div>
           <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-white">
             <Trophy className="h-5 w-5 text-[#F5C518]" />
-            IMDb Zirvesindeki Top 10 Film
+            IMDb Zirvesindeki İlk 10 Film
           </h2>
           <p className="text-xs text-zinc-400">
             Tüm zamanların en yüksek IMDb puanlı yapımları tek şeritte.

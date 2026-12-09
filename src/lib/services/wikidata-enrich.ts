@@ -34,6 +34,14 @@ function extractWikiTitle(articleUrl?: string): string | undefined {
   }
 }
 
+function cleanTurkishTitle(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const cleaned = raw
+    .replace(/\s*\((?:[^)]*film[^)]*|dizi)\)\s*$/i, "")
+    .trim();
+  return cleaned.length > 0 ? cleaned : undefined;
+}
+
 /**
  * Verilen IMDb ID listesi (max ~45-50 adet) için tek sorguda Wikidata'dan
  * Türkçe başlık, yönetmen, oyuncular, YouTube fragman anahtarları ve Wikipedia bağlantıları çeker.
@@ -262,20 +270,26 @@ export async function enrichSingleMovieById(movieId: number): Promise<boolean> {
     (trailers[0] ? `https://i.ytimg.com/vi/${trailers[0].key}/hqdefault.jpg` : "") ||
     posterUrl;
 
-  const overview = trInfo?.extract || enInfo?.extract || movie.overview;
+  // Yalnızca Türkçe Wikipedia özetini kullan; İngilizce özet asla kaydedilmez
+  const overview = trInfo?.extract || movie.overview;
+  const localizedTitle =
+    cleanTurkishTitle(wd.titleTr) ||
+    cleanTurkishTitle(wd.wikiTrTitle) ||
+    cleanTurkishTitle(movie.title) ||
+    movie.title;
   const cast: CastMember[] = wd.cast.map((name) => ({
     name,
     character: "Oyuncu",
   }));
 
-  if (!posterUrl && !trInfo?.extract && !enInfo?.extract && trailers.length === 0) {
+  if (!posterUrl && !trInfo?.extract && trailers.length === 0) {
     return false;
   }
 
   await prisma.movieCache.update({
     where: { id: movie.id },
     data: {
-      title: wd.titleTr || movie.title,
+      title: localizedTitle,
       overview,
       posterUrl,
       backdropUrl,
@@ -374,22 +388,28 @@ export async function enrichTopImdbMovies(options: {
         (trailers[0] ? `https://i.ytimg.com/vi/${trailers[0].key}/hqdefault.jpg` : "") ||
         posterUrl;
 
-      const overview = trInfo?.extract || enInfo?.extract || movie.overview;
+      // Yalnızca Türkçe Wikipedia özetini kullan; İngilizce özet asla kaydedilmez
+      const overview = trInfo?.extract || movie.overview;
+      const localizedTitle =
+        cleanTurkishTitle(wd.titleTr) ||
+        cleanTurkishTitle(wd.wikiTrTitle) ||
+        cleanTurkishTitle(movie.title) ||
+        movie.title;
       const cast: CastMember[] = wd.cast.map((name) => ({
         name,
         character: "Oyuncu",
       }));
 
-      // Sadece gerçekten afişi veya açıklaması zenginleşenleri güncelle
-      const hasRichData = Boolean(posterUrl && (trInfo?.extract || enInfo?.extract));
-      if (!posterUrl && !trInfo?.extract && !enInfo?.extract && trailers.length === 0) {
+      // Sadece gerçekten afişi veya Türkçe açıklaması zenginleşenleri güncelle
+      const hasRichData = Boolean(posterUrl && (trInfo?.extract || movie.overview));
+      if (!posterUrl && !trInfo?.extract && trailers.length === 0) {
         continue;
       }
 
       await prisma.movieCache.update({
         where: { id: movie.id },
         data: {
-          title: wd.titleTr || movie.title,
+          title: localizedTitle,
           overview,
           ...(posterUrl ? { posterUrl } : {}),
           ...(backdropUrl ? { backdropUrl } : {}),

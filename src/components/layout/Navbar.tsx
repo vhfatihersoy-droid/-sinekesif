@@ -88,7 +88,7 @@ export function Navbar() {
     { href: "/", label: "Keşfet" },
     { href: "/koleksiyonlar", label: "Koleksiyonlar", icon: Layers },
     { href: "/karsilastir", label: "Karşılaştır", icon: Scale },
-    { href: "/quiz", label: "SineQuiz", icon: Gamepad2 },
+    { href: "/quiz", label: "SineYarışma", icon: Gamepad2 },
     { href: "/rehber", label: "Rehber", icon: BookOpen },
     { href: "/ne-izlesem", label: "Ne İzlesem?", icon: Sparkles },
     { href: "/listelerim", label: "Listelerim", icon: Bookmark },

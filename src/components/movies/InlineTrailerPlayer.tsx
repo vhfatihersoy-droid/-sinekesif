@@ -25,7 +25,7 @@ export function InlineTrailerPlayer({
   const hasEmbedded = trailers && trailers.length > 0;
   const active = hasEmbedded ? trailers[selectedIdx] : null;
   const youtubeSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
-    `${originalTitle || title} ${releaseYear ?? ""} official trailer`.trim()
+    `${title} ${releaseYear ?? ""} türkçe fragman`.trim()
   )}`;
 
   return (

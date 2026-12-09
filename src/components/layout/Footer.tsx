@@ -23,7 +23,7 @@ export function Footer() {
             Karşılaştır
           </Link>
           <Link href="/quiz" className="hover:text-white transition">
-            SineQuiz
+            SineYarışma
           </Link>
           <Link href="/rehber" className="hover:text-white transition">
             Sinema Rehberi

@@ -31,7 +31,7 @@ const CORE_CLASSIC_AND_MODERN_MOVIES: MovieDTO[] = [
     director: "Christopher Nolan",
     trailers: [
       { key: "zSWdZVtXT7E", name: "Resmi Ana Fragman", type: "Fragman", site: "YouTube" },
-      { key: "2LqzF5WauAw", name: "Teaser Fragman", type: "Teaser", site: "YouTube" },
+      { key: "2LqzF5WauAw", name: "Ön Tanıtım Fragmanı", type: "Ön Tanıtım", site: "YouTube" },
     ],
     imdbRating: 8.7,
     imdbVotes: 2210000,
@@ -68,7 +68,7 @@ const CORE_CLASSIC_AND_MODERN_MOVIES: MovieDTO[] = [
     director: "Christopher Nolan",
     trailers: [
       { key: "YoHD9XEInc0", name: "Resmi Fragman", type: "Fragman", site: "YouTube" },
-      { key: "8hP9D6kZseM", name: "İkinci Fragman", type: "Teaser", site: "YouTube" },
+      { key: "8hP9D6kZseM", name: "İkinci Fragman", type: "Ön Tanıtım", site: "YouTube" },
     ],
     imdbRating: 8.8,
     imdbVotes: 2630000,
@@ -105,7 +105,7 @@ const CORE_CLASSIC_AND_MODERN_MOVIES: MovieDTO[] = [
     director: "Christopher Nolan",
     trailers: [
       { key: "EXeTwQWrcwY", name: "Resmi Fragman", type: "Fragman", site: "YouTube" },
-      { key: "kmJLuwP3MbY", name: "Teaser Fragman", type: "Teaser", site: "YouTube" },
+      { key: "kmJLuwP3MbY", name: "Ön Tanıtım Fragmanı", type: "Ön Tanıtım", site: "YouTube" },
     ],
     imdbRating: 9.0,
     imdbVotes: 2960000,
@@ -250,7 +250,7 @@ const CORE_CLASSIC_AND_MODERN_MOVIES: MovieDTO[] = [
     director: "Christopher Nolan",
     trailers: [
       { key: "uYPbbksJxIg", name: "Resmi Fragman", type: "Fragman", site: "YouTube" },
-      { key: "bK6ldnjE3Y0", name: "Imax Fragman", type: "Teaser", site: "YouTube" },
+      { key: "bK6ldnjE3Y0", name: "Imax Fragman", type: "Ön Tanıtım", site: "YouTube" },
     ],
     imdbRating: 8.3,
     imdbVotes: 840000,

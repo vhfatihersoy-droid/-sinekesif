@@ -10,14 +10,20 @@ const GENRE_MAP_TR: Record<number, string> = {
   16: "Animasyon",
   35: "Komedi",
   80: "Suç",
+  99: "Belgesel",
   18: "Dram",
+  10751: "Aile",
   14: "Fantastik",
   36: "Tarih",
   27: "Korku",
+  10402: "Müzik",
   9648: "Gizem",
   10749: "Romantik",
   878: "Bilim Kurgu",
+  10770: "TV Filmi",
   53: "Gerilim",
+  10752: "Savaş",
+  37: "Vahşi Batı",
 };
 
 export async function hasTmdbKey(): Promise<boolean> {
@@ -124,10 +130,17 @@ export async function fetchTmdbMovieDetail(tmdbId: number): Promise<MovieDTO | n
   const trailers: TrailerItem[] = (data.videos?.results ?? [])
     .filter((v) => v.site === "YouTube" && ["Trailer", "Teaser", "Clip"].includes(v.type))
     .slice(0, 4)
-    .map((v) => ({
+    .map((v, idx) => ({
       key: v.key,
-      name: v.name,
-      type: v.type === "Trailer" ? "Fragman" : v.type === "Teaser" ? "Teaser" : "Klip",
+      name:
+        v.type === "Trailer"
+          ? idx === 0
+            ? "Resmi Fragman"
+            : `Fragman ${idx + 1}`
+          : v.type === "Teaser"
+            ? "Ön Tanıtım"
+            : "Klip",
+      type: v.type === "Trailer" ? "Fragman" : v.type === "Teaser" ? "Ön Tanıtım" : "Klip",
       site: "YouTube",
     }));
 

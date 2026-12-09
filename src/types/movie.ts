@@ -7,7 +7,7 @@ export interface CastMember {
 export interface TrailerItem {
   key: string; // YouTube video ID
   name: string;
-  type: "Fragman" | "Teaser" | "Klip";
+  type: "Fragman" | "Ön Tanıtım" | "Teaser" | "Klip";
   site: "YouTube";
 }
 
