@@ -6,7 +6,7 @@ import { RecommendationWizard } from "@/components/wizard/RecommendationWizard";
 export const metadata: Metadata = {
   title: "Bugün Ne İzlesem? — Akıllı Film Tavsiye Sihirbazı",
   description:
-    "Ruh haline, sürene, IMDb beklentine ve izleme ortamına göre sana özel 3 film tavsiyesi al.",
+    "Ruh haline, tür tercihine, döneme, keşif tarzına ve sürene göre 6.100+ afişli film arasından sana özel tavsiyeler al.",
 };
 
 export default function NeIzlesemPage() {
@@ -21,8 +21,8 @@ export default function NeIzlesemPage() {
           Bugün Ne İzlesem?
         </h1>
         <p className="text-sm text-zinc-400 sm:text-base">
-          Saatlerce film aramaya son. 4 kısa soruyu yanıtla, ruh haline ve
-          beklentine tam uyan 3 filmi gerekçeleriyle birlikte önerelim.
+          Hazır senaryolardan birini tek tıkla seç ya da ruh halin, tür, dönem ve
+          keşif tarzına göre sana özel 3 filmi gerekçeleriyle keşfet.
         </p>
       </div>
 

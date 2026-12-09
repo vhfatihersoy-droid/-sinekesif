@@ -56,7 +56,20 @@ export const wizardSchema = z.object({
     "epiks",
     "karanlik",
   ]),
-  maxRuntime: z.enum(["any", "short", "medium", "long"]),
-  minImdb: z.number().min(0).max(10),
-  audience: z.enum(["tek", "arkadas", "aile"]),
+  maxRuntime: z.enum(["any", "short", "medium", "long"]).default("any"),
+  minImdb: z.number().min(0).max(10).default(7.5),
+  audience: z.enum(["tek", "arkadas", "aile"]).default("tek"),
+  genres: z.array(z.string().trim().min(1)).max(5).optional().default([]),
+  era: z
+    .enum(["any", "recent", "2020s", "2015s", "classics"])
+    .optional()
+    .default("any"),
+  discoveryMode: z
+    .enum(["popular", "hidden_gems", "surprise"])
+    .optional()
+    .default("popular"),
+  excludeIds: z.array(z.number().int().positive()).max(100).optional().default([]),
+  excludeWatched: z.boolean().optional().default(true),
+  limit: z.number().int().min(1).max(6).optional().default(3),
+  seed: z.number().int().optional().default(0),
 });

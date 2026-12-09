@@ -435,52 +435,145 @@ const AUDIENCE_REASON_MAP: Record<string, string> = {
   aile: "Ailece keyifle izlenebilecek dengeli bir içerik",
 };
 
-export async function recommendForWizard(input: {
+export interface WizardInput {
   mood: string;
   maxRuntime: "any" | "short" | "medium" | "long";
   minImdb: number;
   audience: "tek" | "arkadas" | "aile";
-}): Promise<WizardRecommendation[]> {
+  genres?: string[];
+  era?: "any" | "recent" | "2020s" | "2015s" | "classics";
+  discoveryMode?: "popular" | "hidden_gems" | "surprise";
+  excludeIds?: number[];
+  limit?: number;
+  seed?: number;
+}
+
+const ERA_LABELS: Record<string, string> = {
+  recent: "2023–2026 güncel vizyon seçkisinden",
+  "2020s": "2020'lerin öne çıkan yapımlarından",
+  "2015s": "2015–2019 döneminin sevilen filmlerinden",
+  classics: "Unutulmaz klasikler arasından",
+};
+
+function seededNoise(movieId: number, seed: number): number {
+  const x = Math.sin((movieId * 9301 + (seed + 1) * 49297) % 233280) * 10000;
+  return x - Math.floor(x);
+}
+
+export async function recommendForWizard(
+  input: WizardInput
+): Promise<{ recommendations: WizardRecommendation[]; totalCandidates: number }> {
   await ensureCatalogPopulated();
-  const rows = await prisma.movieCache.findMany({
-    where: {
-      imdbRating: { gte: Math.max(6.5, input.minImdb - 0.5) },
-      imdbVotes: { gte: 15000 },
-    },
-    orderBy: [{ popularity: "desc" }, { imdbRating: "desc" }],
-    take: 200,
-  });
-  const movies = rows.map(mapCacheToDTO);
+
+  const era = input.era ?? "any";
+  const discoveryMode = input.discoveryMode ?? "popular";
+  const genres = input.genres ?? [];
+  const excludeIds = input.excludeIds ?? [];
+  const limit = Math.min(6, Math.max(1, input.limit ?? 3));
+  const seed = input.seed ?? 0;
+
+  const andClauses: Prisma.MovieCacheWhereInput[] = [
+    { posterUrl: { not: "" } },
+    { dataSource: { in: ["CURATED", "ENRICHED", "TMDB"] } },
+    { imdbRating: { gte: Math.max(5.5, input.minImdb - 0.5) } },
+  ];
+
+  if (excludeIds.length > 0) {
+    andClauses.push({ id: { notIn: excludeIds } });
+  }
+
+  if (discoveryMode === "hidden_gems") {
+    andClauses.push({ imdbVotes: { gte: 2000, lte: 140000 } });
+  } else {
+    andClauses.push({ imdbVotes: { gte: 5000 } });
+  }
+
+  if (era === "recent") {
+    andClauses.push({ releaseYear: { gte: 2023 } });
+  } else if (era === "2020s") {
+    andClauses.push({ releaseYear: { gte: 2020 } });
+  } else if (era === "2015s") {
+    andClauses.push({ releaseYear: { gte: 2015, lte: 2019 } });
+  } else if (era === "classics") {
+    andClauses.push({ releaseYear: { lte: 2014 } });
+  }
+
+  if (genres.length > 0) {
+    andClauses.push({
+      OR: genres.map((g) => ({ genresJson: { contains: `"${g}"` } })),
+    });
+  }
+
+  const where: Prisma.MovieCacheWhereInput = { AND: andClauses };
+
+  const [totalCandidates, rows] = await Promise.all([
+    prisma.movieCache.count({ where }),
+    prisma.movieCache.findMany({
+      where,
+      orderBy:
+        discoveryMode === "hidden_gems"
+          ? [{ imdbRating: "desc" }, { communityRating: "desc" }]
+          : [{ popularity: "desc" }, { imdbRating: "desc" }],
+      take: 350,
+    }),
+  ]);
+
+  // Çok dar filtrede sonuç boş kalırsa tür/oy sınırını esneterek yedek havuz çek
+  const effectiveRows =
+    rows.length > 0
+      ? rows
+      : await prisma.movieCache.findMany({
+          where: {
+            posterUrl: { not: "" },
+            dataSource: { in: ["CURATED", "ENRICHED", "TMDB"] },
+            ...(excludeIds.length > 0 ? { id: { notIn: excludeIds } } : {}),
+            imdbRating: { gte: Math.max(5.5, input.minImdb - 1.0) },
+          },
+          orderBy: [{ imdbRating: "desc" }, { popularity: "desc" }],
+          take: 150,
+        });
+
+  const movies = effectiveRows.map(mapCacheToDTO);
 
   const scored = movies.map((movie) => {
     let score = 0;
     const reasons: string[] = [];
 
     if (movie.moodTags.includes(input.mood)) {
-      score += 42;
+      score += 36;
       reasons.push(MOOD_REASON_MAP[input.mood] ?? "Seçtiğin ruh haline birebir uyuyor");
     }
 
+    if (genres.length > 0) {
+      const matchedGenres = movie.genres.filter((g) => genres.includes(g));
+      if (matchedGenres.length > 0) {
+        score += 18 + matchedGenres.length * 8;
+        reasons.push(`${matchedGenres.join(" & ")} türünde tam aradığın çizgide`);
+      }
+    }
+
     if (movie.audience.includes(input.audience)) {
-      score += 24;
+      score += 18;
       reasons.push(AUDIENCE_REASON_MAP[input.audience]);
     }
 
     if (movie.imdbRating >= input.minImdb) {
-      score += 20;
-      reasons.push(`IMDb ${movie.imdbRating.toFixed(1)} puanıyla kalite beklentini karşılıyor`);
+      score += 16;
+      reasons.push(
+        `IMDb ${movie.imdbRating.toFixed(1)} puanıyla kalite beklentini karşılıyor`
+      );
     } else {
-      score -= 15;
+      score -= 14;
     }
 
     const runtimeMatches =
       input.maxRuntime === "any" ||
       (input.maxRuntime === "short" && movie.runtime <= 110) ||
-      (input.maxRuntime === "medium" && movie.runtime <= 145) ||
+      (input.maxRuntime === "medium" && movie.runtime > 100 && movie.runtime <= 145) ||
       (input.maxRuntime === "long" && movie.runtime >= 140);
 
     if (runtimeMatches) {
-      score += 14;
+      score += 12;
       if (input.maxRuntime !== "any") {
         reasons.push(`${movie.runtime} dakikalık süresiyle zaman planına tam uyuyor`);
       }
@@ -488,17 +581,56 @@ export async function recommendForWizard(input: {
       score -= 10;
     }
 
-    if (movie.posterUrl) score += 6;
-    score += movie.imdbRating * 1.2;
+    if (era !== "any" && ERA_LABELS[era]) {
+      score += 6;
+      reasons.push(`${movie.releaseYear} yapımı — ${ERA_LABELS[era]}`);
+    }
+
+    if (discoveryMode === "hidden_gems") {
+      score += 10;
+      reasons.push("Gözden kaçmış yüksek puanlı bir gizli cevher");
+    }
+
+    if (movie.communityRating >= 8.0 && movie.commentCount >= 3) {
+      score += 5;
+      reasons.push(
+        `SineKeşif topluluğundan ${movie.communityRating.toFixed(1)}/10 puan aldı`
+      );
+    }
+
+    score += movie.imdbRating * 1.1;
+
+    // Yenileme/Sürpriz modunda aynı ilk 3'e takılmamak için kontrollü çeşitlilik ekle
+    const diversityWeight =
+      discoveryMode === "surprise" ? 28 : seed > 0 ? 12 : 4;
+    const rankScore = score + seededNoise(movie.id, seed) * diversityWeight;
+
+    const matchScore = Math.min(99, Math.max(68, Math.round(score)));
+    const uniqueReasons = Array.from(new Set(reasons));
+    if (uniqueReasons.length === 0) {
+      uniqueReasons.push(
+        `IMDb ${movie.imdbRating.toFixed(1)} puanı ve ${movie.genres.slice(0, 2).join(" / ")} atmosferiyle güçlü bir tercih`
+      );
+    }
 
     return {
       movie,
-      matchScore: Math.min(99, Math.max(60, Math.round(score))),
-      reasons: reasons.slice(0, 3),
+      matchScore,
+      rankScore,
+      reasons: uniqueReasons.slice(0, 3),
     };
   });
 
-  return scored.sort((a, b) => b.matchScore - a.matchScore).slice(0, 3);
+  scored.sort((a, b) => b.rankScore - a.rankScore);
+
+  return {
+    recommendations: scored.slice(0, limit).map(({ movie, matchScore, reasons }) => ({
+      movie,
+      matchScore,
+      reasons,
+    })),
+    totalCandidates: totalCandidates || effectiveRows.length,
+  };
 }
 
 /**
