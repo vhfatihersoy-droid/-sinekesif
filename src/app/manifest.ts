@@ -27,6 +27,11 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
+        name: "Diziler & Mini Diziler",
+        short_name: "Diziler",
+        url: "/diziler",
+      },
+      {
         name: "Bugün Ne İzlesem?",
         short_name: "Ne İzlesem",
         url: "/ne-izlesem",

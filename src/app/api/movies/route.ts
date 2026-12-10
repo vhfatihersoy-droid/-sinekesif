@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { queryMovies } from "@/lib/services/movie-service";
-import type { RuntimeBucket, SortOption } from "@/types/movie";
+import type { RuntimeBucket, SeriesStatus, SortOption } from "@/types/movie";
 
 const VALID_SORTS: SortOption[] = [
   "imdb_desc",
@@ -41,6 +41,21 @@ export async function GET(request: Request) {
     const page = parseInt(searchParams.get("page") ?? "1", 10) || 1;
     const limit = parseInt(searchParams.get("limit") ?? "16", 10) || 16;
 
+    const rawMedia = (searchParams.get("mediaType") ?? "movie").toLowerCase();
+    const mediaType =
+      rawMedia === "series" || rawMedia === "all_series"
+        ? "ALL_SERIES"
+        : rawMedia === "mini" || rawMedia === "mini_series"
+          ? "MINI_SERIES"
+          : rawMedia === "all"
+            ? "ALL"
+            : "MOVIE";
+
+    const rawStatus = (searchParams.get("status") ?? "all") as SeriesStatus;
+    const seriesStatus: SeriesStatus = ["all", "ongoing", "ended", "mini"].includes(rawStatus)
+      ? rawStatus
+      : "all";
+
     const result = await queryMovies({
       q,
       genres,
@@ -54,6 +69,8 @@ export async function GET(request: Request) {
       sort,
       page,
       limit,
+      mediaType,
+      seriesStatus,
     });
 
     return NextResponse.json(result);

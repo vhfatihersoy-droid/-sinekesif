@@ -18,6 +18,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1.0,
     },
     {
+      url: `${siteUrl}/diziler`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.95,
+    },
+    {
       url: `${siteUrl}/ne-izlesem`,
       lastModified: now,
       changeFrequency: "weekly",
@@ -71,17 +77,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
         select: {
           id: true,
+          mediaType: true,
           imdbRating: true,
           cachedAt: true,
         },
         orderBy: [{ popularity: "desc" }, { imdbRating: "desc" }],
-        take: 6500,
+        take: 8500,
       }),
       getTopDirectorsForSitemap(150),
     ]);
 
     movieEntries = movies.map((m) => ({
-      url: `${siteUrl}/film/${m.id}`,
+      url: `${siteUrl}${m.mediaType === "MOVIE" ? "/film" : "/dizi"}/${m.id}`,
       lastModified: m.cachedAt,
       changeFrequency: "weekly",
       priority: m.imdbRating >= 8.0 ? 0.8 : 0.65,

@@ -11,7 +11,12 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import type { MovieDTO } from "@/types/movie";
+import {
+  formatSeriesSpan,
+  getMediaHref,
+  isSeriesItem,
+  type MovieDTO,
+} from "@/types/movie";
 import { useApp } from "@/components/providers/AppProvider";
 import { formatRuntime, formatVotes } from "@/lib/utils";
 import { MoviePoster } from "@/components/movies/MoviePoster";
@@ -37,6 +42,8 @@ export function HeroBanner({ movies }: HeroBannerProps) {
 
   if (count === 0) return null;
   const movie = movies[activeIdx] ?? movies[0];
+  const isSeries = isSeriesItem(movie);
+  const href = getMediaHref(movie);
 
   const goPrev = () => setActiveIdx((prev) => (prev - 1 + count) % count);
   const goNext = () => setActiveIdx((prev) => (prev + 1) % count);
@@ -77,12 +84,19 @@ export function HeroBanner({ movies }: HeroBannerProps) {
               {movie.title}
             </h1>
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-zinc-300">
-              <span>{movie.releaseYear}</span>
+              <span>{formatSeriesSpan(movie)}</span>
               <span className="text-zinc-600">•</span>
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-zinc-400" />
-                {formatRuntime(movie.runtime)}
-              </span>
+              {isSeries && movie.seasonsCount ? (
+                <span>
+                  {movie.seasonsCount} Sezon
+                  {movie.episodesCount ? ` (${movie.episodesCount} Bölüm)` : ""}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5 text-zinc-400" />
+                  {formatRuntime(movie.runtime)}
+                </span>
+              )}
               {movie.director &&
                 movie.director !== "IMDb Kayıtlı" &&
                 movie.director !== "Bilinmiyor" && (
@@ -128,7 +142,7 @@ export function HeroBanner({ movies }: HeroBannerProps) {
             </button>
 
             <Link
-              href={`/film/${movie.id}`}
+              href={href}
               className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/10"
             >
               <Info className="h-4 w-4" />
@@ -148,7 +162,7 @@ export function HeroBanner({ movies }: HeroBannerProps) {
         {/* Sağ Poster Önizleme + Ambient Halo */}
         <div className="hidden lg:col-span-4 lg:flex justify-end">
           <Link
-            href={`/film/${movie.id}`}
+            href={href}
             className="group relative w-56 transition duration-300 hover:scale-[1.03]"
           >
             <div className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-rose-600/35 via-amber-400/20 to-indigo-500/25 blur-2xl opacity-75 transition duration-500 group-hover:opacity-100" />

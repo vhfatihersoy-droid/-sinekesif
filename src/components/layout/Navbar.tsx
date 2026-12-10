@@ -16,13 +16,14 @@ import {
   Layers,
   BookOpen,
   Calendar,
+  Tv,
   LayoutDashboard,
   MessageSquare,
   Settings,
   ChevronDown,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
-import type { MovieDTO } from "@/types/movie";
+import { getMediaHref, isSeriesItem, type MovieDTO } from "@/types/movie";
 import { MoviePoster } from "@/components/movies/MoviePoster";
 import { CommandSearchModal } from "@/components/layout/CommandSearchModal";
 import { BrandLogo } from "@/components/layout/BrandLogo";
@@ -109,7 +110,8 @@ export function Navbar() {
   };
 
   const navLinks = [
-    { href: "/", label: "Keşfet" },
+    { href: "/", label: "Filmler" },
+    { href: "/diziler", label: "Diziler", icon: Tv },
     { href: "/yillar", label: "Yıllar", icon: Calendar },
     { href: "/koleksiyonlar", label: "Koleksiyonlar", icon: Layers },
     { href: "/rehber", label: "Rehber", icon: BookOpen },
@@ -186,7 +188,7 @@ export function Navbar() {
                   {results.map((m) => (
                     <Link
                       key={m.id}
-                      href={`/film/${m.id}`}
+                      href={getMediaHref(m)}
                       onClick={() => setDropdownOpen(false)}
                       className="flex items-center gap-3 p-2.5 transition hover:bg-white/5"
                     >
@@ -197,11 +199,23 @@ export function Navbar() {
                         className="h-14 w-10 shrink-0 rounded-md object-cover"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-white">
-                          {m.title}
-                        </p>
+                        <div className="flex items-center gap-1.5">
+                          <p className="truncate text-sm font-semibold text-white">
+                            {m.title}
+                          </p>
+                          {isSeriesItem(m) && (
+                            <span className="shrink-0 rounded bg-indigo-600/80 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-white">
+                              Dizi
+                            </span>
+                          )}
+                        </div>
                         <p className="truncate text-xs text-zinc-400">
-                          {m.releaseYear} • {m.director}
+                          {m.releaseYear}
+                          {isSeriesItem(m) && m.seasonsCount
+                            ? ` • ${m.seasonsCount} Sezon`
+                            : m.director && m.director !== "IMDb Kayıtlı"
+                              ? ` • ${m.director}`
+                              : ""}
                         </p>
                       </div>
                       <div className="flex items-center gap-1 rounded-md bg-amber-400/15 px-2 py-0.5 text-xs font-bold text-amber-400">

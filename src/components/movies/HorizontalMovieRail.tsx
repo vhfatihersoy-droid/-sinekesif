@@ -13,7 +13,7 @@ import {
   Flame,
   Sparkles,
 } from "lucide-react";
-import type { MovieDTO } from "@/types/movie";
+import { getMediaHref, isSeriesItem, type MovieDTO } from "@/types/movie";
 import { useApp } from "@/components/providers/AppProvider";
 import { MoviePoster } from "@/components/movies/MoviePoster";
 
@@ -121,7 +121,7 @@ export function HorizontalMovieRail({
                 className="group relative flex w-44 sm:w-48 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121218] transition duration-300 hover:-translate-y-1 hover:border-amber-400/45 hover:shadow-2xl hover:shadow-rose-950/25"
               >
                 <div className="relative aspect-[2/3] w-full overflow-hidden bg-zinc-900">
-                  <Link href={`/film/${movie.id}`} className="block h-full w-full">
+                  <Link href={getMediaHref(movie)} className="block h-full w-full">
                     <MoviePoster
                       src={movie.posterUrl}
                       alt={movie.title}
@@ -170,14 +170,17 @@ export function HorizontalMovieRail({
 
                 <div className="flex flex-1 flex-col p-3">
                   <Link
-                    href={`/film/${movie.id}`}
+                    href={getMediaHref(movie)}
                     className="line-clamp-1 text-xs font-bold text-white transition hover:text-amber-400"
                   >
                     {movie.title}
                   </Link>
                   <div className="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
                     <span className="truncate">
-                      {movie.releaseYear} • {movie.genres[0]}
+                      {movie.releaseYear}
+                      {isSeriesItem(movie) && movie.seasonsCount
+                        ? ` • ${movie.seasonsCount} Sezon`
+                        : ` • ${movie.genres[0]}`}
                     </span>
                     {movie.communityRating > 0 && (
                       <span className="inline-flex items-center gap-0.5 text-emerald-400 font-semibold shrink-0 ml-1">

@@ -14,7 +14,7 @@ import {
   ArrowRight,
   Trash2,
 } from "lucide-react";
-import type { MovieDTO } from "@/types/movie";
+import { getMediaHref, isSeriesItem, type MovieDTO } from "@/types/movie";
 import { EDITORIAL_COLLECTIONS, CINEMA_GUIDES } from "@/lib/collections";
 import { MoviePoster } from "@/components/movies/MoviePoster";
 
@@ -119,13 +119,14 @@ export function CommandSearchModal({ open, onClose }: CommandSearchModalProps) {
     const q = query.trim().toLowerCase();
     const list: PaletteItem[] = [];
 
-    // 1. Filmler
+    // 1. Filmler & Diziler
     for (const m of movies.slice(0, 6)) {
+      const isSeries = isSeriesItem(m);
       list.push({
         id: `movie-${m.id}`,
-        href: `/film/${m.id}`,
+        href: getMediaHref(m),
         label: m.title,
-        sublabel: `${m.releaseYear} • ${m.genres.slice(0, 2).join(", ")}`,
+        sublabel: `${isSeries ? "DİZİ" : "FİLM"} • ${m.releaseYear} • ${m.genres.slice(0, 2).join(", ")}`,
         kind: "movie",
         posterUrl: m.posterUrl,
         rating: m.imdbRating,

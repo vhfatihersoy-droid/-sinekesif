@@ -11,13 +11,20 @@ export interface TrailerItem {
   site: "YouTube";
 }
 
+export type MediaType = "MOVIE" | "SERIES" | "MINI_SERIES";
+export type SeriesStatus = "all" | "ongoing" | "ended" | "mini";
+
 export interface MovieDTO {
-  id: number; // TMDB ID
+  id: number; // TMDB / IMDb offset ID
   imdbId: string | null;
   title: string;
   originalTitle: string;
   overview: string;
+  mediaType?: MediaType;
   releaseYear: number;
+  endYear?: number | null;
+  seasonsCount?: number | null;
+  episodesCount?: number | null;
   runtime: number;
   posterUrl: string;
   backdropUrl: string;
@@ -136,3 +143,30 @@ export const SORT_LABELS: Record<SortOption, string> = {
   runtime_asc: "Süre (En Kısa)",
   runtime_desc: "Süre (En Uzun)",
 };
+
+export function isSeriesItem(item: { mediaType?: string | null }): boolean {
+  return item.mediaType === "SERIES" || item.mediaType === "MINI_SERIES";
+}
+
+export function getMediaHref(item: { id: number; mediaType?: string | null }): string {
+  return isSeriesItem(item) ? `/dizi/${item.id}` : `/film/${item.id}`;
+}
+
+export function formatSeriesSpan(item: {
+  releaseYear: number;
+  endYear?: number | null;
+  mediaType?: string | null;
+}): string {
+  if (!isSeriesItem(item)) return String(item.releaseYear);
+  if (item.mediaType === "MINI_SERIES") {
+    return item.endYear && item.endYear !== item.releaseYear
+      ? `${item.releaseYear}–${item.endYear} • Mini Dizi`
+      : `${item.releaseYear} • Mini Dizi`;
+  }
+  if (item.endYear) {
+    return item.endYear === item.releaseYear
+      ? `${item.releaseYear}`
+      : `${item.releaseYear}–${item.endYear}`;
+  }
+  return `${item.releaseYear}–Devam`;
+}

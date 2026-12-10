@@ -21,7 +21,12 @@ import {
   EyeOff,
   Loader2,
 } from "lucide-react";
-import { ALL_GENRES, type WizardRecommendation } from "@/types/movie";
+import {
+  ALL_GENRES,
+  getMediaHref,
+  isSeriesItem,
+  type WizardRecommendation,
+} from "@/types/movie";
 import { useApp } from "@/components/providers/AppProvider";
 import { formatRuntime } from "@/lib/utils";
 import { MoviePoster } from "@/components/movies/MoviePoster";
@@ -30,6 +35,7 @@ type EraOption = "any" | "recent" | "2020s" | "2015s" | "classics";
 type DiscoveryMode = "popular" | "hidden_gems" | "surprise";
 type RuntimeOption = "any" | "short" | "medium" | "long";
 type AudienceOption = "tek" | "arkadas" | "aile";
+type MediaPref = "movie" | "series" | "mini" | "all";
 
 const MOODS = [
   {
@@ -191,6 +197,7 @@ export function RecommendationWizard() {
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const [mood, setMood] = useState<string>("zihin-acici");
+  const [mediaPreference, setMediaPreference] = useState<MediaPref>("movie");
   const [genres, setGenres] = useState<string[]>([]);
   const [era, setEra] = useState<EraOption>("any");
   const [discoveryMode, setDiscoveryMode] = useState<DiscoveryMode>("popular");
@@ -225,6 +232,7 @@ export function RecommendationWizard() {
       maxRuntime: RuntimeOption;
       minImdb: number;
       audience: AudienceOption;
+      mediaPreference: MediaPref;
       excludeIds: number[];
       seed: number;
     }>
@@ -233,6 +241,7 @@ export function RecommendationWizard() {
     try {
       const payload = {
         mood: overrides?.mood ?? mood,
+        mediaPreference: overrides?.mediaPreference ?? mediaPreference,
         genres: overrides?.genres ?? genres,
         era: overrides?.era ?? era,
         discoveryMode: overrides?.discoveryMode ?? discoveryMode,
@@ -317,6 +326,7 @@ export function RecommendationWizard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mood,
+          mediaPreference,
           genres,
           era,
           discoveryMode,
@@ -406,6 +416,40 @@ export function RecommendationWizard() {
 
       {/* Detaylı Tercih Sihirbazı */}
       <div className="rounded-3xl border border-white/10 bg-[#121218] p-6 sm:p-8 space-y-8 shadow-2xl">
+        {/* 0. Format Seçimi (Film / Dizi / Mini Dizi) */}
+        <div className="space-y-3">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-amber-400">
+            Ne İzlemek İstiyorsun?
+          </h2>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {(
+              [
+                { id: "movie", label: "🎬 Film", desc: "Tek oturuşluk sinema" },
+                { id: "series", label: "📺 Dizi", desc: "Sürükleyici sezonlar" },
+                { id: "mini", label: "✨ Mini Dizi", desc: "Tek sezonluk başyapıt" },
+                { id: "all", label: "🔥 Film + Dizi", desc: "Karışık öneri" },
+              ] as { id: MediaPref; label: string; desc: string }[]
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  setActivePreset(null);
+                  setMediaPreference(opt.id);
+                }}
+                className={`rounded-2xl border p-3.5 text-left transition ${
+                  mediaPreference === opt.id
+                    ? "border-amber-400 bg-amber-400/15 shadow-md"
+                    : "border-white/10 bg-white/[0.03] hover:bg-white/10"
+                }`}
+              >
+                <p className="text-sm font-extrabold text-white">{opt.label}</p>
+                <p className="mt-0.5 text-[11px] text-zinc-400">{opt.desc}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* 1. Ruh Hali */}
         <div className="space-y-3">
           <h2 className="text-sm font-bold uppercase tracking-wider text-amber-400">
@@ -777,7 +821,7 @@ export function RecommendationWizard() {
                   } ${isSwapping ? "opacity-60" : ""}`}
                 >
                   <div className="relative h-52 overflow-hidden bg-zinc-900">
-                    <Link href={`/film/${rec.movie.id}`} className="block h-full w-full">
+                    <Link href={getMediaHref(rec.movie)} className="block h-full w-full">
                       <MoviePoster
                         src={rec.movie.backdropUrl || rec.movie.posterUrl}
                         alt={rec.movie.title}
@@ -849,12 +893,19 @@ export function RecommendationWizard() {
 
                   <div className="flex flex-1 flex-col p-5 space-y-4">
                     <div>
-                      <Link
-                        href={`/film/${rec.movie.id}`}
-                        className="text-lg font-extrabold text-white hover:text-amber-400 transition line-clamp-1"
-                      >
-                        {rec.movie.title}
-                      </Link>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={getMediaHref(rec.movie)}
+                          className="text-lg font-extrabold text-white hover:text-amber-400 transition line-clamp-1"
+                        >
+                          {rec.movie.title}
+                        </Link>
+                        {isSeriesItem(rec.movie) && (
+                          <span className="shrink-0 rounded-md bg-indigo-600/90 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                            {rec.movie.mediaType === "MINI_SERIES" ? "Mini Dizi" : "Dizi"}
+                          </span>
+                        )}
+                      </div>
                       <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-zinc-400">
                         <span>{rec.movie.releaseYear}</span>
                         <span>•</span>

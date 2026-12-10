@@ -3,11 +3,21 @@
 import React, { useRef } from "react";
 import Link from "next/link";
 import { Star, Play, ChevronLeft, ChevronRight, Trophy } from "lucide-react";
-import type { MovieDTO } from "@/types/movie";
+import { getMediaHref, isSeriesItem, type MovieDTO } from "@/types/movie";
 import { useApp } from "@/components/providers/AppProvider";
 import { MoviePoster } from "@/components/movies/MoviePoster";
 
-export function TopImdbRow({ movies }: { movies: MovieDTO[] }) {
+interface TopImdbRowProps {
+  movies: MovieDTO[];
+  title?: string;
+  subtitle?: string;
+}
+
+export function TopImdbRow({
+  movies,
+  title = "IMDb Zirvesindeki İlk 10 Film",
+  subtitle = "Tüm zamanların en yüksek IMDb puanlı yapımları tek şeritte.",
+}: TopImdbRowProps) {
   const { openTrailer } = useApp();
   const rowRef = useRef<HTMLDivElement>(null);
 
@@ -25,10 +35,10 @@ export function TopImdbRow({ movies }: { movies: MovieDTO[] }) {
         <div>
           <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-white">
             <Trophy className="h-5 w-5 text-[#F5C518]" />
-            IMDb Zirvesindeki İlk 10 Film
+            {title}
           </h2>
           <p className="text-xs text-zinc-400">
-            Tüm zamanların en yüksek IMDb puanlı yapımları tek şeritte.
+            {subtitle}
           </p>
         </div>
 
@@ -92,7 +102,7 @@ export function TopImdbRow({ movies }: { movies: MovieDTO[] }) {
 
             <div className="relative z-10 w-full overflow-hidden rounded-2xl border border-white/10 bg-[#121218] shadow-xl transition duration-300 group-hover:-translate-y-1 group-hover:border-[#F5C518]/50">
               <div className="relative aspect-[2/3] w-full overflow-hidden bg-zinc-900">
-                <Link href={`/film/${movie.id}`} className="block h-full w-full">
+                <Link href={getMediaHref(movie)} className="block h-full w-full">
                   <MoviePoster
                     src={movie.posterUrl}
                     alt={movie.title}
@@ -118,13 +128,16 @@ export function TopImdbRow({ movies }: { movies: MovieDTO[] }) {
 
               <div className="p-3">
                 <Link
-                  href={`/film/${movie.id}`}
+                  href={getMediaHref(movie)}
                   className="line-clamp-1 text-xs font-bold text-white hover:text-amber-400"
                 >
                   {movie.title}
                 </Link>
                 <p className="mt-0.5 text-[11px] text-zinc-400">
-                  {movie.releaseYear} • {movie.genres[0]}
+                  {movie.releaseYear}
+                  {isSeriesItem(movie) && movie.seasonsCount
+                    ? ` • ${movie.seasonsCount} Sezon`
+                    : ` • ${movie.genres[0]}`}
                 </p>
               </div>
             </div>

@@ -13,8 +13,10 @@ import { enrichSingleMovieById } from "@/lib/services/wikidata-enrich";
 import { resolveAndCacheMovieTrailers } from "@/lib/services/trailer-resolver";
 import type {
   CastMember,
+  MediaType,
   MovieDTO,
   MovieFilterParams,
+  SeriesStatus,
   SortOption,
   TrailerItem,
   WizardRecommendation,
@@ -29,7 +31,11 @@ export function mapCacheToDTO(row: MovieCache): MovieDTO {
     title: row.title,
     originalTitle: row.originalTitle,
     overview: row.overview,
+    mediaType: (row.mediaType as MediaType) || "MOVIE",
     releaseYear: row.releaseYear,
+    endYear: row.endYear ?? null,
+    seasonsCount: row.seasonsCount ?? null,
+    episodesCount: row.episodesCount ?? null,
     runtime: row.runtime,
     posterUrl: row.posterUrl,
     backdropUrl: row.backdropUrl,
@@ -164,6 +170,8 @@ export interface ExtendedMovieQueryParams extends MovieFilterParams {
   onlyWithPoster?: boolean;
   includeIncomplete?: boolean;
   prioritizeNewest?: boolean;
+  mediaType?: "MOVIE" | "SERIES" | "MINI_SERIES" | "ALL_SERIES" | "ALL";
+  seriesStatus?: SeriesStatus;
 }
 
 /**
@@ -184,6 +192,23 @@ export async function queryMovies(params: ExtendedMovieQueryParams): Promise<{
   const limit = Math.min(48, Math.max(1, params.limit ?? 16));
 
   const andClauses: Prisma.MovieCacheWhereInput[] = [];
+
+  const targetMedia = params.mediaType ?? "MOVIE";
+  if (targetMedia === "MOVIE") {
+    andClauses.push({ mediaType: "MOVIE" });
+  } else if (targetMedia === "ALL_SERIES") {
+    andClauses.push({ mediaType: { in: ["SERIES", "MINI_SERIES"] } });
+  } else if (targetMedia === "SERIES" || targetMedia === "MINI_SERIES") {
+    andClauses.push({ mediaType: targetMedia });
+  }
+
+  if (params.seriesStatus === "ongoing") {
+    andClauses.push({ mediaType: "SERIES", endYear: null });
+  } else if (params.seriesStatus === "ended") {
+    andClauses.push({ endYear: { not: null } });
+  } else if (params.seriesStatus === "mini") {
+    andClauses.push({ mediaType: "MINI_SERIES" });
+  }
 
   if (params.minImdb && params.minImdb > 0) {
     andClauses.push({ imdbRating: { gte: params.minImdb } });
@@ -305,6 +330,7 @@ export async function searchMoviesLive(query: string): Promise<MovieDTO[]> {
     sort: "popular",
     minVotes: 0,
     prioritizeNewest: false,
+    mediaType: "ALL",
   });
   return items;
 }
@@ -406,10 +432,13 @@ export async function getSimilarMovies(movie: MovieDTO): Promise<MovieDTO[]> {
   }
 
   const primaryGenre = movie.genres[0];
+  const isSeries = movie.mediaType === "SERIES" || movie.mediaType === "MINI_SERIES";
   const candidates = await prisma.movieCache.findMany({
     where: {
       id: { not: movie.id },
-      imdbVotes: { gte: 5000 },
+      mediaType: isSeries ? { in: ["SERIES", "MINI_SERIES"] } : "MOVIE",
+      imdbVotes: { gte: 3000 },
+      posterUrl: { not: "" },
       ...(primaryGenre ? { genresJson: { contains: `"${primaryGenre}"` } } : {}),
     },
     orderBy: [{ popularity: "desc" }, { imdbRating: "desc" }],
@@ -457,6 +486,7 @@ export interface WizardInput {
   genres?: string[];
   era?: "any" | "recent" | "2020s" | "2015s" | "classics";
   discoveryMode?: "popular" | "hidden_gems" | "surprise";
+  mediaPreference?: "movie" | "series" | "mini" | "all";
   excludeIds?: number[];
   limit?: number;
   seed?: number;
@@ -491,6 +521,15 @@ export async function recommendForWizard(
     { dataSource: { in: ["CURATED", "ENRICHED", "TMDB"] } },
     { imdbRating: { gte: Math.max(5.5, input.minImdb - 0.5) } },
   ];
+
+  const mediaPref = input.mediaPreference ?? "movie";
+  if (mediaPref === "movie") {
+    andClauses.push({ mediaType: "MOVIE" });
+  } else if (mediaPref === "series") {
+    andClauses.push({ mediaType: { in: ["SERIES", "MINI_SERIES"] } });
+  } else if (mediaPref === "mini") {
+    andClauses.push({ mediaType: "MINI_SERIES" });
+  }
 
   if (excludeIds.length > 0) {
     andClauses.push({ id: { notIn: excludeIds } });

@@ -68,6 +68,10 @@ export const wizardSchema = z.object({
     .enum(["popular", "hidden_gems", "surprise"])
     .optional()
     .default("popular"),
+  mediaPreference: z
+    .enum(["movie", "series", "mini", "all"])
+    .optional()
+    .default("movie"),
   excludeIds: z.array(z.number().int().positive()).max(100).optional().default([]),
   excludeWatched: z.boolean().optional().default(true),
   limit: z.number().int().min(1).max(6).optional().default(3),

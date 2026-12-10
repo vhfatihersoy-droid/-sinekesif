@@ -29,8 +29,12 @@ model MovieCache {
   title           String
   originalTitle   String
   overview        String
+  mediaType       String          @default("MOVIE") // MOVIE | SERIES | MINI_SERIES
   releaseYear     Int
-  runtime         Int             // dakika
+  endYear         Int?
+  seasonsCount    Int?
+  episodesCount   Int?
+  runtime         Int             // dakika (dizilerde bölüm başı ortalama süre)
   posterUrl       String
   backdropUrl     String
   genresJson      String          // JSON string array: ["Bilim Kurgu", "Dram"]
@@ -64,6 +68,8 @@ model MovieCache {
   @@index([communityRating])
   @@index([commentCount])
   @@index([dataSource])
+  @@index([mediaType, releaseYear])
+  @@index([mediaType, imdbRating])
 }
 
 model Comment {

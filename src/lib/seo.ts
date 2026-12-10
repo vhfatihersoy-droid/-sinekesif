@@ -60,7 +60,8 @@ export function buildMovieJsonLd(
   comments: CommentDTO[] = []
 ): Record<string, unknown> {
   const siteUrl = getSiteUrl();
-  const movieUrl = `${siteUrl}/film/${movie.id}`;
+  const isSeries = movie.mediaType === "SERIES" || movie.mediaType === "MINI_SERIES";
+  const movieUrl = `${siteUrl}${isSeries ? "/dizi" : "/film"}/${movie.id}`;
   const hasRealDirector =
     Boolean(movie.director) &&
     movie.director !== "IMDb Kayıtlı" &&
@@ -89,10 +90,14 @@ export function buildMovieJsonLd(
 
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
-    "@type": "Movie",
+    "@type": isSeries ? "TVSeries" : "Movie",
     "@id": movieUrl,
     url: movieUrl,
     name: movie.title,
+    ...(isSeries ? { startDate: `${movie.releaseYear}-01-01` } : {}),
+    ...(isSeries && movie.endYear ? { endDate: `${movie.endYear}-12-31` } : {}),
+    ...(isSeries && movie.seasonsCount ? { numberOfSeasons: movie.seasonsCount } : {}),
+    ...(isSeries && movie.episodesCount ? { numberOfEpisodes: movie.episodesCount } : {}),
     ...(movie.originalTitle && movie.originalTitle !== movie.title
       ? { alternateName: movie.originalTitle }
       : {}),

@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Clock, Clapperboard, Calendar, Sparkles, BarChart3 } from "lucide-react";
-import type { MovieDTO } from "@/types/movie";
+import { isSeriesItem, type MovieDTO } from "@/types/movie";
 
 interface CinemaStatsCardProps {
   movies: MovieDTO[];
@@ -18,6 +18,8 @@ export function CinemaStatsCard({
   const uniqueMap = new Map<number, MovieDTO>();
   for (const m of movies) uniqueMap.set(m.id, m);
   const uniqueMovies = Array.from(uniqueMap.values());
+  const seriesCount = uniqueMovies.filter((m) => isSeriesItem(m)).length;
+  const filmCount = uniqueMovies.length - seriesCount;
 
   const totalMinutes = uniqueMovies.reduce((sum, m) => sum + (m.runtime || 110), 0);
   const totalHours = Math.floor(totalMinutes / 60);
@@ -72,7 +74,9 @@ export function CinemaStatsCard({
           {title}
         </h2>
         <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-zinc-300">
-          {uniqueMovies.length} benzersiz film analiz edildi
+          {seriesCount > 0
+            ? `${filmCount} film • ${seriesCount} dizi analiz edildi`
+            : `${uniqueMovies.length} benzersiz film analiz edildi`}
         </span>
       </div>
 

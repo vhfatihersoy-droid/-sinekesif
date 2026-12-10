@@ -3,13 +3,13 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Layers, Sparkles, BookOpen, Bookmark } from "lucide-react";
+import { Compass, Tv, Sparkles, Layers, Bookmark } from "lucide-react";
 
 const MOBILE_ITEMS = [
-  { href: "/", label: "Keşfet", icon: Compass },
-  { href: "/koleksiyonlar", label: "Seçkiler", icon: Layers },
+  { href: "/", label: "Filmler", icon: Compass },
+  { href: "/diziler", label: "Diziler", icon: Tv },
   { href: "/ne-izlesem", label: "Ne İzlesem", icon: Sparkles },
-  { href: "/rehber", label: "Rehber", icon: BookOpen },
+  { href: "/koleksiyonlar", label: "Seçkiler", icon: Layers },
   { href: "/listelerim", label: "Listeler", icon: Bookmark },
 ];
 

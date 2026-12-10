@@ -12,7 +12,12 @@ import {
   Clock,
   MessageSquare,
 } from "lucide-react";
-import type { MovieDTO } from "@/types/movie";
+import {
+  formatSeriesSpan,
+  getMediaHref,
+  isSeriesItem,
+  type MovieDTO,
+} from "@/types/movie";
 import { useApp } from "@/components/providers/AppProvider";
 import { formatRuntime } from "@/lib/utils";
 import { MoviePoster } from "@/components/movies/MoviePoster";
@@ -26,12 +31,14 @@ export function MovieCard({ movie }: MovieCardProps) {
   const inWatchlist = isInList(movie.id, "WATCHLIST");
   const isFavorite = isInList(movie.id, "FAVORITE");
   const isWatched = isInList(movie.id, "WATCHED");
+  const isSeries = isSeriesItem(movie);
+  const href = getMediaHref(movie);
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121218] transition duration-300 hover:-translate-y-1 hover:border-amber-400/45 hover:shadow-2xl hover:shadow-rose-950/30">
       {/* Poster Alanı */}
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-zinc-900">
-        <Link href={`/film/${movie.id}`} className="block h-full w-full">
+        <Link href={href} className="block h-full w-full">
           <MoviePoster
             src={movie.posterUrl}
             alt={movie.title}
@@ -40,12 +47,19 @@ export function MovieCard({ movie }: MovieCardProps) {
           />
         </Link>
 
-        {/* Üst Gradient & IMDb Rozeti */}
+        {/* Üst Gradient & IMDb + Dizi Rozeti */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/80 to-transparent" />
-        <div className="absolute left-3 top-3 flex items-center gap-1 rounded-lg bg-black/80 px-2 py-1 text-xs font-extrabold text-[#F5C518] ring-1 ring-[#F5C518]/40 backdrop-blur-md">
-          <Star className="h-3.5 w-3.5 fill-[#F5C518]" />
-          <span>{movie.imdbRating.toFixed(1)}</span>
-          <span className="text-[10px] font-semibold text-zinc-300">IMDb</span>
+        <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
+          <div className="flex items-center gap-1 rounded-lg bg-black/80 px-2 py-1 text-xs font-extrabold text-[#F5C518] ring-1 ring-[#F5C518]/40 backdrop-blur-md">
+            <Star className="h-3.5 w-3.5 fill-[#F5C518]" />
+            <span>{movie.imdbRating.toFixed(1)}</span>
+            <span className="text-[10px] font-semibold text-zinc-300">IMDb</span>
+          </div>
+          {isSeries && (
+            <span className="rounded-md bg-indigo-600/90 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white shadow backdrop-blur-md">
+              {movie.mediaType === "MINI_SERIES" ? "Mini Dizi" : "Dizi"}
+            </span>
+          )}
         </div>
 
         {/* Tek Tıkla İzleme Listesi & Favori */}
@@ -113,15 +127,23 @@ export function MovieCard({ movie }: MovieCardProps) {
       {/* İçerik */}
       <div className="flex flex-1 flex-col p-3.5">
         <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px] text-zinc-400">
-          <span>{movie.releaseYear}</span>
-          <span className="inline-flex items-center gap-1">
-            <Clock className="h-3 w-3" />
-            {formatRuntime(movie.runtime)}
+          <span className="truncate">{formatSeriesSpan(movie)}</span>
+          <span className="inline-flex shrink-0 items-center gap-1">
+            {isSeries && movie.seasonsCount ? (
+              <span className="font-semibold text-indigo-300">
+                {movie.seasonsCount} Sezon
+              </span>
+            ) : (
+              <>
+                <Clock className="h-3 w-3" />
+                {formatRuntime(movie.runtime)}
+              </>
+            )}
           </span>
         </div>
 
         <Link
-          href={`/film/${movie.id}`}
+          href={href}
           className="line-clamp-1 text-sm font-bold text-white transition hover:text-amber-400"
         >
           {movie.title}

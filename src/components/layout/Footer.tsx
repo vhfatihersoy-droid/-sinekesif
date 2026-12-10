@@ -15,7 +15,10 @@ export function Footer() {
         </div>
         <div className="flex flex-wrap items-center gap-5 text-xs">
           <Link href="/" className="hover:text-white transition">
-            Keşfet
+            Filmler
+          </Link>
+          <Link href="/diziler" className="hover:text-white transition">
+            Diziler
           </Link>
           <Link href="/yillar" className="hover:text-white transition">
             Yıllar
