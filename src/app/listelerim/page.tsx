@@ -97,6 +97,12 @@ export default function ListelerimPage() {
               Film Listelerim
             </h1>
             <ShareProfileButton username={user.username} />
+            <Link
+              href="/hesabim"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-400/10 px-3.5 py-2 text-xs font-bold text-amber-300 transition hover:bg-amber-400/20"
+            >
+              Üye Panelime Git →
+            </Link>
           </div>
           <p className="text-sm text-zinc-400">
             Merhaba <strong className="text-zinc-200">{user.username}</strong>,

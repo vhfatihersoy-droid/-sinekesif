@@ -16,6 +16,7 @@ import { mapCacheToDTO } from "@/lib/services/movie-service";
 import { MovieCard } from "@/components/movies/MovieCard";
 import { ShareProfileButton } from "@/components/profile/ShareProfileButton";
 import { CinemaStatsCard } from "@/components/profile/CinemaStatsCard";
+import { getAvatarGradient } from "@/lib/avatar";
 import { formatRelativeDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -42,6 +43,7 @@ export default async function UserProfilePage({ params }: PageProps) {
     select: {
       id: true,
       username: true,
+      avatarUrl: true,
       role: true,
       createdAt: true,
       movieLists: {
@@ -91,7 +93,11 @@ export default async function UserProfilePage({ params }: PageProps) {
       <section className="rounded-3xl border border-white/10 bg-gradient-to-br from-[#161622] via-[#121218] to-[#0e0e14] p-6 sm:p-8 shadow-2xl">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-600 to-amber-500 text-2xl font-extrabold text-white shadow-xl">
+            <div
+              className={`flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${getAvatarGradient(
+                user.avatarUrl
+              )} text-2xl font-extrabold text-white shadow-xl`}
+            >
               {user.username.slice(0, 1).toUpperCase()}
             </div>
             <div>

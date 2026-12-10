@@ -17,11 +17,16 @@ import {
   Layers,
   BookOpen,
   Calendar,
+  LayoutDashboard,
+  MessageSquare,
+  Settings,
+  ChevronDown,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import type { MovieDTO } from "@/types/movie";
 import { MoviePoster } from "@/components/movies/MoviePoster";
 import { CommandSearchModal } from "@/components/layout/CommandSearchModal";
+import { getAvatarGradient } from "@/lib/avatar";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -34,7 +39,9 @@ export function Navbar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
   // ⌘K / Ctrl+K küresel klavye kısayolu
   useEffect(() => {
@@ -79,11 +86,14 @@ export function Navbar() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  // Dışarı tıklayınca arama listesini kapat
+  // Dışarı tıklayınca arama listesini ve üye menüsünü kapat
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
         setDropdownOpen(false);
+      }
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", onClick);
@@ -240,23 +250,104 @@ export function Navbar() {
 
         <div className="hidden lg:flex items-center gap-2">
           {user ? (
-            <div className="flex items-center gap-2">
-              <Link
-                href={`/profil/${encodeURIComponent(user.username)}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-sm font-medium text-zinc-100 hover:bg-white/10"
+            <div ref={userMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setUserMenuOpen((v) => !v)}
+                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-sm font-semibold text-zinc-100 transition hover:border-amber-400/40 hover:bg-white/10"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-600 text-xs font-bold text-white">
+                <span
+                  className={`flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br ${getAvatarGradient(
+                    user.avatarUrl
+                  )} text-xs font-extrabold text-white`}
+                >
                   {user.username.slice(0, 1).toUpperCase()}
                 </span>
-                {user.username}
-              </Link>
-              <button
-                onClick={logout}
-                title="Çıkış Yap"
-                className="rounded-xl border border-white/10 p-2 text-zinc-400 transition hover:bg-white/10 hover:text-rose-400"
-              >
-                <LogOut className="h-4 w-4" />
+                <span>{user.username}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-zinc-400 transition ${
+                    userMenuOpen ? "rotate-180 text-amber-400" : ""
+                  }`}
+                />
               </button>
+
+              {userMenuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-2xl border border-white/15 bg-[#121218]/95 p-2 shadow-2xl shadow-black/80 backdrop-blur-xl">
+                  <div className="border-b border-white/10 px-3 py-2.5">
+                    <p className="truncate text-sm font-bold text-white">
+                      {user.username}
+                    </p>
+                    <p className="truncate text-[11px] text-zinc-400">{user.email}</p>
+                  </div>
+
+                  <div className="py-1 space-y-0.5 text-xs font-semibold">
+                    <Link
+                      href="/hesabim"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-zinc-200 transition hover:bg-white/10 hover:text-amber-300"
+                    >
+                      <LayoutDashboard className="h-4 w-4 text-amber-400" />
+                      Üye Panelim &amp; Rozetler
+                    </Link>
+                    <Link
+                      href={`/profil/${encodeURIComponent(user.username)}`}
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-zinc-200 transition hover:bg-white/10 hover:text-white"
+                    >
+                      <UserIcon className="h-4 w-4 text-sky-400" />
+                      Herkese Açık Profilim
+                    </Link>
+                    <Link
+                      href="/listelerim"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-zinc-200 transition hover:bg-white/10 hover:text-white"
+                    >
+                      <Bookmark className="h-4 w-4 text-emerald-400" />
+                      Listelerim &amp; Özel Seçkiler
+                    </Link>
+                    <Link
+                      href="/hesabim?tab=yorumlar"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-zinc-200 transition hover:bg-white/10 hover:text-white"
+                    >
+                      <MessageSquare className="h-4 w-4 text-purple-400" />
+                      Yorumlarım &amp; Puanlarım
+                    </Link>
+                    <Link
+                      href="/hesabim?tab=ayarlar"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-zinc-200 transition hover:bg-white/10 hover:text-white"
+                    >
+                      <Settings className="h-4 w-4 text-zinc-400" />
+                      Hesap &amp; Güvenlik Ayarları
+                    </Link>
+                    {user.role === "ADMIN" && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-amber-300 transition hover:bg-amber-400/10"
+                      >
+                        <ShieldCheck className="h-4 w-4 text-amber-400" />
+                        Yönetim Paneli
+                      </Link>
+                    )}
+                  </div>
+
+                  <div className="border-t border-white/10 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        void logout();
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/15"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Çıkış Yap
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <>
@@ -323,11 +414,15 @@ export function Navbar() {
           </div>
           <div className="flex items-center gap-2 border-t border-white/10 pt-3">
             {user ? (
-              <div className="flex w-full items-center justify-between">
-                <span className="inline-flex items-center gap-2 text-sm text-zinc-200">
-                  <UserIcon className="h-4 w-4 text-amber-400" />
-                  {user.username}
-                </span>
+              <div className="flex w-full items-center justify-between gap-2">
+                <Link
+                  href="/hesabim"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-amber-400/35 bg-amber-400/10 px-3 py-1.5 text-xs font-bold text-amber-300"
+                >
+                  <LayoutDashboard className="h-3.5 w-3.5" />
+                  Üye Panelim ({user.username})
+                </Link>
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
