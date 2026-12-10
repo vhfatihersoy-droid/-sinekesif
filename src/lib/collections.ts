@@ -234,6 +234,59 @@ export const CINEMA_GUIDES: CinemaGuideArticle[] = [
       },
     ],
   },
+  {
+    slug: "tek-sezonda-basyapit-mini-diziler",
+    title: "Tek Sezonda Başyapıt: Neden Mini Diziler Altın Çağını Yaşıyor?",
+    subtitle:
+      "Chernobyl'den Kardeşler Takımı'na yarım kalma korkusu olmadan bir hafta sonunda bitirebileceğin başyapıtlar.",
+    category: "Dizi Rehberi",
+    readMinutes: 5,
+    publishedAt: "2026-12-09",
+    author: "SinefilElif",
+    coverMovieId: 1507366338,
+    featuredMovieIds: [1507366338, 1500185906, 1507137906],
+    sections: [
+      {
+        heading: "Gereksiz Uzatma Yok, Her Bölüm Sinema Filmi Kalitesinde",
+        paragraphs: [
+          "Modern izleyicinin en büyük yorgunluğu, 6-7 sezona yayılıp sonradan yönünü kaybeden veya erken iptal edilen diziler. Mini diziler ise tam aksine ilk dakikasından final sahnesine kadar planlanmış, eksiksiz bir roman gibi ilerliyor.",
+          "Chernobyl yalnızca 5 bölümde tarihin en sarsıcı nükleer felaketini sinema tarihinin en gergin dramalarından birine dönüştürürken, Kardeşler Takımı (Band of Brothers) 10 bölümde televizyon tarihinin gelmiş geçmiş en yüksek puanlı yapımlarından biri olmayı başardı.",
+        ],
+      },
+      {
+        heading: "Hafta Sonu Maratonu İçin İdeal Tempo",
+        paragraphs: [
+          "When They See Us gibi gerçek olaylara dayanan 4 bölümlük yapımlar, tek bir hafta sonunda baştan sona tamamlanıp uzun süre akılda kalan bir deneyim sunuyor. FilmRehberi üzerindeki 'Final Yapmış Mini Diziler' filtresiyle yarım kalma derdi olmayan 200'den fazla tamamlanmış mini diziyi tek tıkla keşfedebilirsin.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "turk-dijital-dizilerinin-yukselisi",
+    title: "Türk Dijital Dizilerinin Yükselişi: Şahsiyet'ten Gibi'ye",
+    subtitle:
+      "Alışılmış televizyon kalıplarını yıkan, uluslararası ödüller toplayan ve kültleşen Türk dizileri rehberi.",
+    category: "Dizi Rehberi",
+    readMinutes: 5,
+    publishedAt: "2026-12-10",
+    author: "KeremK",
+    coverMovieId: 1507920978,
+    featuredMovieIds: [1507920978, 1513675832, 1506478318, 1501795096],
+    sections: [
+      {
+        heading: "Kısa Bölüm Süresi ve Sinematik Anlatım",
+        paragraphs: [
+          "Dijital platformların yaygınlaşmasıyla birlikte Türk dizi sektörü 140 dakikalık televizyon formatının dışına çıkıp 45-60 dakikalık sıkı senaryolara kavuştu. Haluk Bilginer'e Uluslararası Emmy ödülü kazandıran Şahsiyet ve Berkun Oya imzalı Masum bu dönüşümün en parlak öncüleri oldu.",
+        ],
+      },
+      {
+        heading: "Absürt Komediden Ankara Polisiyesine Kült Başarılar",
+        paragraphs: [
+          "Leyla ile Mecnun'un açtığı absürt mizah geleneğini modern gündelik hayata taşıyan Gibi, her bölümüyle sosyal medyanın diline yerleşen diyaloglar üretti. Behzat Ç., Ezel ve Kulüp gibi güçlü karakter dramalarıyla birleştiğinde Türk dizileri artık dünya çapında yüksek IMDb puanlarıyla yarışıyor.",
+        ],
+      },
+    ],
+  },
 ];
 
 export function getCollectionBySlug(slug: string): EditorialCollection | undefined {

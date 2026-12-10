@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
-import { getMovieById, getSimilarMovies } from "@/lib/services/movie-service";
+import { getMovieById, getSimilarMovies, mapCacheToDTO } from "@/lib/services/movie-service";
 import { formatVotes } from "@/lib/utils";
 import { MoviePoster } from "@/components/movies/MoviePoster";
 import { MovieDetailActions } from "@/components/movies/MovieDetailActions";
@@ -24,6 +24,7 @@ import { RatingBreakdown } from "@/components/movies/RatingBreakdown";
 import { StickyMovieBar } from "@/components/movies/StickyMovieBar";
 import { PosterLightbox } from "@/components/movies/PosterLightbox";
 import { WatchGuideCard } from "@/components/movies/WatchGuideCard";
+import { BingePlannerCard } from "@/components/movies/BingePlannerCard";
 import { CommentSection } from "@/components/comments/CommentSection";
 import { MovieCard } from "@/components/movies/MovieCard";
 import {
@@ -86,7 +87,7 @@ export default async function SeriesDetailPage({ params }: PageProps) {
   const series = await getCachedSeriesById(seriesId);
   if (!series) notFound();
 
-  const [similarSeries, sessionUser, ratingGroups] = await Promise.all([
+  const [similarSeries, sessionUser, ratingGroups, creatorRows] = await Promise.all([
     getSimilarMovies(series),
     getSessionUser(),
     prisma.comment.groupBy({
@@ -99,7 +100,22 @@ export default async function SeriesDetailPage({ params }: PageProps) {
       },
       _count: { id: true },
     }),
+    series.director &&
+    series.director !== "IMDb Kayıtlı" &&
+    series.director !== "Bilinmiyor"
+      ? prisma.movieCache.findMany({
+          where: {
+            director: series.director,
+            id: { not: series.id },
+            posterUrl: { not: "" },
+          },
+          orderBy: { imdbRating: "desc" },
+          take: 4,
+        })
+      : Promise.resolve([]),
   ]);
+
+  const creatorWorks = creatorRows.map(mapCacheToDTO);
 
   const ratingDistribution = ratingGroups
     .filter((g): g is typeof g & { rating: number } => typeof g.rating === "number")
@@ -423,6 +439,13 @@ export default async function SeriesDetailPage({ params }: PageProps) {
             )}
           </div>
 
+          {/* İnteraktif İzleme & Bitirme Planlayıcısı */}
+          <BingePlannerCard
+            seasonsCount={series.seasonsCount ?? null}
+            episodesCount={series.episodesCount ?? null}
+            episodeRuntime={series.runtime}
+          />
+
           <WatchGuideCard movie={series} />
 
           {/* Oyuncu Kadrosu */}
@@ -486,6 +509,29 @@ export default async function SeriesDetailPage({ params }: PageProps) {
 
       {/* Yorumlar */}
       <CommentSection movieId={series.id} initialComments={initialComments} />
+
+      {/* Yaratıcının / Yönetmenin Diğer Yapımları */}
+      {creatorWorks.length > 0 && (
+        <section className="space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-xl font-extrabold text-white">
+              <Tv className="h-5 w-5 text-indigo-400" />
+              {series.director} İmzalı Diğer Yapımlar
+            </h2>
+            <Link
+              href={`/kisi/${encodeURIComponent(creatorNames[0] ?? series.director)}`}
+              className="text-xs font-semibold text-amber-400 hover:text-amber-300"
+            >
+              Tüm Filmografiyi Gör →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {creatorWorks.map((cw) => (
+              <MovieCard key={`cw-${cw.id}`} movie={cw} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Benzer Diziler */}
       {similarSeries.length > 0 && (

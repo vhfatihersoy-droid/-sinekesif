@@ -16,6 +16,7 @@ import type {
   MediaType,
   MovieDTO,
   MovieFilterParams,
+  SeasonsBucket,
   SeriesStatus,
   SortOption,
   TrailerItem,
@@ -172,6 +173,7 @@ export interface ExtendedMovieQueryParams extends MovieFilterParams {
   prioritizeNewest?: boolean;
   mediaType?: "MOVIE" | "SERIES" | "MINI_SERIES" | "ALL_SERIES" | "ALL";
   seriesStatus?: SeriesStatus;
+  seasonsBucket?: SeasonsBucket;
 }
 
 /**
@@ -210,6 +212,16 @@ export async function queryMovies(params: ExtendedMovieQueryParams): Promise<{
     andClauses.push({ mediaType: "MINI_SERIES" });
   } else if (params.seriesStatus === "mini_ended") {
     andClauses.push({ mediaType: "MINI_SERIES", endYear: { not: null } });
+  }
+
+  if (params.seasonsBucket === "single") {
+    andClauses.push({
+      OR: [{ seasonsCount: 1 }, { mediaType: "MINI_SERIES" }],
+    });
+  } else if (params.seasonsBucket === "short") {
+    andClauses.push({ seasonsCount: { gte: 2, lte: 3 } });
+  } else if (params.seasonsBucket === "long") {
+    andClauses.push({ seasonsCount: { gte: 4 } });
   }
 
   if (params.minImdb && params.minImdb > 0) {

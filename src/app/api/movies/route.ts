@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { queryMovies } from "@/lib/services/movie-service";
-import type { RuntimeBucket, SeriesStatus, SortOption } from "@/types/movie";
+import type {
+  RuntimeBucket,
+  SeasonsBucket,
+  SeriesStatus,
+  SortOption,
+} from "@/types/movie";
 
 const VALID_SORTS: SortOption[] = [
   "imdb_desc",
@@ -62,6 +67,13 @@ export async function GET(request: Request) {
       ? rawStatus
       : "all";
 
+    const rawSeasons = (searchParams.get("seasons") ?? "all") as SeasonsBucket;
+    const seasonsBucket: SeasonsBucket = ["all", "single", "short", "long"].includes(
+      rawSeasons
+    )
+      ? rawSeasons
+      : "all";
+
     const result = await queryMovies({
       q,
       genres,
@@ -77,6 +89,7 @@ export async function GET(request: Request) {
       limit,
       mediaType,
       seriesStatus,
+      seasonsBucket,
     });
 
     return NextResponse.json(result);

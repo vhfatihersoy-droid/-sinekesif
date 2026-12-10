@@ -28,6 +28,7 @@ import {
   formatSeriesSpan,
   getMediaHref,
   type MovieDTO,
+  type SeasonsBucket,
   type SeriesStatus,
   type SortOption,
 } from "@/types/movie";
@@ -79,6 +80,9 @@ export function SeriesExplorer({
   const [status, setStatus] = useState<SeriesStatus>(
     (searchParams.get("status") as SeriesStatus) || "all"
   );
+  const [seasons, setSeasons] = useState<SeasonsBucket>(
+    (searchParams.get("seasons") as SeasonsBucket) || "all"
+  );
   const [minImdb, setMinImdb] = useState<number>(
     parseFloat(searchParams.get("minImdb") ?? "0") || 0
   );
@@ -111,6 +115,7 @@ export function SeriesExplorer({
     if (genres.length > 0) params.set("genres", genres.join(","));
     if (providers.length > 0) params.set("providers", providers.join(","));
     if (status !== "all") params.set("status", status);
+    if (seasons !== "all") params.set("seasons", seasons);
     if (minImdb > 0) params.set("minImdb", String(minImdb));
     if (yearFrom > 1985) params.set("yearFrom", String(yearFrom));
     if (yearTo < 2026) params.set("yearTo", String(yearTo));
@@ -139,7 +144,7 @@ export function SeriesExplorer({
     } finally {
       setLoading(false);
     }
-  }, [q, genres, providers, status, minImdb, yearFrom, yearTo, sort, page, router]);
+  }, [q, genres, providers, status, seasons, minImdb, yearFrom, yearTo, sort, page, router]);
 
   useEffect(() => {
     if (!hasInteracted) return;
@@ -165,6 +170,7 @@ export function SeriesExplorer({
     setGenres([]);
     setProviders([]);
     setStatus("all");
+    setSeasons("all");
     setMinImdb(0);
     setYearFrom(1985);
     setYearTo(2026);
@@ -176,6 +182,7 @@ export function SeriesExplorer({
     genres.length +
     providers.length +
     (status !== "all" ? 1 : 0) +
+    (seasons !== "all" ? 1 : 0) +
     (minImdb > 0 ? 1 : 0) +
     (yearFrom > 1985 || yearTo < 2026 ? 1 : 0) +
     (q.trim() ? 1 : 0);
@@ -365,6 +372,24 @@ export function SeriesExplorer({
               <X className="h-3 w-3" />
             </button>
           )}
+          {seasons !== "all" && (
+            <button
+              type="button"
+              onClick={() => {
+                setHasInteracted(true);
+                setPage(1);
+                setSeasons("all");
+              }}
+              className="inline-flex items-center gap-1 rounded-full border border-indigo-400/40 bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-200"
+            >
+              {seasons === "single"
+                ? "1 Sezon / Mini"
+                : seasons === "short"
+                ? "2–3 Sezon"
+                : "4+ Sezon"}
+              <X className="h-3 w-3" />
+            </button>
+          )}
         </div>
       )}
 
@@ -441,25 +466,60 @@ export function SeriesExplorer({
             </div>
           </div>
 
-          <div className="lg:col-span-3 space-y-2">
-            <span className="block text-xs font-bold uppercase tracking-wider text-zinc-400">
-              Dijital Platform
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {ALL_PROVIDERS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => toggleProvider(p)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-                    providers.includes(p)
-                      ? "bg-emerald-500 text-black font-semibold"
-                      : "border border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10"
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
+          <div className="lg:col-span-3 space-y-4">
+            <div>
+              <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-400">
+                Sezon Uzunluğu
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  [
+                    ["all", "Tümü"],
+                    ["single", "1 Sezon / Mini"],
+                    ["short", "2–3 Sezon"],
+                    ["long", "4+ Sezon"],
+                  ] as [SeasonsBucket, string][]
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => {
+                      setHasInteracted(true);
+                      setPage(1);
+                      setSeasons(val);
+                    }}
+                    className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                      seasons === val
+                        ? "bg-indigo-600 text-white font-semibold"
+                        : "border border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-400">
+                Dijital Platform
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {ALL_PROVIDERS.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => toggleProvider(p)}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                      providers.includes(p)
+                        ? "bg-emerald-500 text-black font-semibold"
+                        : "border border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
