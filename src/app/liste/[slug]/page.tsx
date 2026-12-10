@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: `${list.title} — @${list.user.username} Film Listesi`,
     description:
       list.description ||
-      `@${list.user.username} tarafından hazırlanan ${list._count.items} filmlik SineKeşif özel seçkisi.`,
+      `@${list.user.username} tarafından hazırlanan ${list._count.items} filmlik FilmRehberi özel seçkisi.`,
     alternates: { canonical },
   };
 }

@@ -21,7 +21,7 @@ export function MovieDetailActions({ movie }: { movie: MovieDTO }) {
     const shareText = `${movie.title} (${movie.releaseYear}) — IMDb ${movie.imdbRating.toFixed(1)}`;
     try {
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-        await navigator.share({ title: `${movie.title} | SineKeşif`, text: shareText, url });
+        await navigator.share({ title: `${movie.title} | FilmRehberi`, text: shareText, url });
         return;
       }
       await navigator.clipboard.writeText(`${shareText} | ${url}`);

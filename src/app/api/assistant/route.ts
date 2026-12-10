@@ -282,7 +282,7 @@ export async function POST(request: Request) {
     const reply =
       introParts.length > 0
         ? `İsteğine göre (${introParts.join(" • ")}) senin için en uyumlu 3 filmi seçtim:`
-        : "Senin için SineKeşif kataloğundan öne çıkan 3 güçlü tavsiye hazırladım:";
+        : "Senin için FilmRehberi kataloğundan öne çıkan 3 güçlü tavsiye hazırladım:";
 
     return NextResponse.json({
       reply,

@@ -396,7 +396,7 @@ export function MemberDashboard() {
     if (!data) return;
     let content = "";
     let mime = "application/json;charset=utf-8";
-    let filename = `sinekesif-${data.user.username}-veriler.json`;
+    let filename = `filmrehberi-${data.user.username}-veriler.json`;
 
     if (format === "json") {
       content = JSON.stringify(
@@ -439,7 +439,7 @@ export function MemberDashboard() {
       ];
       content = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
       mime = "text/csv;charset=utf-8";
-      filename = `sinekesif-${data.user.username}-listeler.csv`;
+      filename = `filmrehberi-${data.user.username}-listeler.csv`;
     }
 
     const blob = new Blob([content], { type: mime });

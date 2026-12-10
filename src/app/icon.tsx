@@ -17,11 +17,12 @@ export default function AppIcon() {
           background: "linear-gradient(135deg, #E11D48 0%, #F59E0B 100%)",
           color: "#FFFFFF",
           fontFamily: "sans-serif",
-          fontSize: 280,
+          fontSize: 220,
           fontWeight: 900,
+          letterSpacing: -8,
         }}
       >
-        S
+        FR
       </div>
     ),
     { ...size }

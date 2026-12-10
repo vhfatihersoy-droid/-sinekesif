@@ -34,21 +34,21 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "SineKeşif",
+    title: "FilmRehberi",
   },
   title: {
-    default: "SineKeşif — Film Tavsiyeleri, Fragmanlar ve IMDb Sıralamaları",
-    template: "%s | SineKeşif",
+    default: "FilmRehberi — Film Önerileri, Fragmanlar ve IMDb Sıralamaları",
+    template: "%s | FilmRehberi",
   },
   description:
-    "IMDb puanına göre film sıralayın, fragman izleyin, spoiler korumalı topluluk yorumlarını okuyun ve ruh halinize göre akıllı film tavsiyeleri keşfedin.",
+    "IMDb puanına göre film sıralayın, fragman izleyin, spoiler korumalı Türkçe yorumları okuyun ve ruh halinize göre akıllı film önerileri keşfedin.",
   alternates: {
     canonical: siteUrl,
   },
   openGraph: {
-    title: "SineKeşif — Film Tavsiyeleri ve Keşif Platformu",
+    title: "FilmRehberi — Film Önerileri, Fragmanlar ve Sinema Platformu",
     description:
-      "Fragmanlar, IMDb sıralamaları, spoiler korumalı yorumlar ve kişiselleştirilmiş film tavsiyeleri.",
+      "Fragmanlar, IMDb sıralamaları, spoiler korumalı Türkçe yorumlar ve kişiselleştirilmiş film önerileri.",
     locale: "tr_TR",
     type: "website",
     url: siteUrl,

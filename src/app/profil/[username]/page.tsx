@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const decoded = decodeURIComponent(username);
   return {
     title: `@${decoded} — Film Profili ve Listeleri`,
-    description: `${decoded} kullanıcısının SineKeşif favori filmleri, izleme listesi ve değerlendirmeleri.`,
+    description: `${decoded} kullanıcısının FilmRehberi favori filmleri, izleme listesi ve değerlendirmeleri.`,
   };
 }
 

@@ -131,10 +131,10 @@ export function Navbar() {
           </div>
           <div className="leading-tight">
             <span className="text-lg font-extrabold tracking-tight text-white">
-              Sine<span className="text-amber-400">Keşif</span>
+              Film<span className="text-amber-400">Rehberi</span>
             </span>
             <p className="hidden text-[10px] font-medium uppercase tracking-widest text-zinc-400 sm:block">
-              Film &amp; Fragman Rehberi
+              Sinema, Fragman &amp; Puan
             </p>
           </div>
         </Link>

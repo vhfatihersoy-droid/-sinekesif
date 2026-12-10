@@ -37,15 +37,15 @@ export default async function PersonOpenGraphImage({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 26,
+              fontSize: 22,
               fontWeight: 900,
             }}
           >
-            S
+            FR
           </div>
           <div style={{ display: "flex", fontSize: 28, fontWeight: 800 }}>
-            <span>Sine</span>
-            <span style={{ color: "#FBBF24" }}>Keşif</span>
+            <span>Film</span>
+            <span style={{ color: "#FBBF24" }}>Rehberi</span>
           </div>
         </div>
 

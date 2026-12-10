@@ -277,7 +277,7 @@ export function EditorialShowcase({
                 Topluluktan Öne Çıkan İncelemeler
               </h2>
               <p className="text-xs text-zinc-400">
-                SineKeşif üyelerinin en çok beğenilen film değerlendirmeleri.
+                FilmRehberi üyelerinin en çok beğenilen film değerlendirmeleri.
               </p>
             </div>
           </div>

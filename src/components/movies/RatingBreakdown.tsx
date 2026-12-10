@@ -109,7 +109,7 @@ export function RatingBreakdown({
         <CircularGauge
           value={communityRating}
           color="#34D399"
-          label="SineKeşif Topluluğu"
+          label="FilmRehberi Topluluğu"
           sublabel={`${commentCount} yorum`}
         />
       </div>

@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: `${person.name} (${roleText}) filmografisi: ${person.totalMovies} film, ortalama IMDb ${person.avgImdb.toFixed(1)}. En yüksek puanlı yapımları, fragmanları ve topluluk incelemeleri.`,
     alternates: { canonical },
     openGraph: {
-      title: `${person.name} Filmleri | SineKeşif`,
+      title: `${person.name} Filmleri | FilmRehberi`,
       description: `${person.totalMovies} film, ortalama IMDb ${person.avgImdb.toFixed(1)} puanıyla ${person.name} filmografisini keşfet.`,
       type: "profile",
       url: canonical,

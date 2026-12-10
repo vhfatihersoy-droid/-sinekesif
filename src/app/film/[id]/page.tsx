@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: movie.overview,
     alternates: { canonical },
     openGraph: {
-      title: `${movie.title} (${movie.releaseYear}) | SineKeşif`,
+      title: `${movie.title} (${movie.releaseYear}) | FilmRehberi`,
       description: movie.overview,
       url: canonical,
       images: movie.backdropUrl
@@ -354,7 +354,7 @@ export default async function MovieDetailPage({ params }: PageProps) {
 
               <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                  SineKeşif Topluluğu
+                  FilmRehberi Topluluğu
                 </p>
                 <p className="mt-1 text-2xl font-extrabold text-white">
                   {movie.communityRating > 0

@@ -157,7 +157,7 @@ export function CustomListsManager() {
   const handleShare = async (slug: string, listTitle: string) => {
     const url = `${window.location.origin}/liste/${slug}`;
     try {
-      await navigator.clipboard.writeText(`${listTitle} — SineKeşif Listesi | ${url}`);
+      await navigator.clipboard.writeText(`${listTitle} — FilmRehberi Listesi | ${url}`);
       showToast("Paylaşılabilir liste linki panoya kopyalandı!", "success");
     } catch {
       showToast(url, "info");

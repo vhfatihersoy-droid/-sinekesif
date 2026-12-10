@@ -273,7 +273,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       {/* Topluluğun En Yüksek Puan Verdikleri Yatay Vitrini */}
       <HorizontalMovieRail
         title="Topluluğun En Yüksek Puan Verdikleri"
-        subtitle="SineKeşif üyelerinin en beğendiği ve en yüksek oy verdiği filmler"
+        subtitle="FilmRehberi üyelerinin en beğendiği ve en yüksek oy verdiği filmler"
         movies={communityTopResult.items}
         href="/?sort=community_desc#kesfet"
         icon="sparkles"

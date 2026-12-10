@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SineKeşif — Film Tavsiyeleri, Fragmanlar ve IMDb Sıralamaları",
-    short_name: "SineKeşif",
+    name: "FilmRehberi — Film Önerileri, Fragmanlar ve IMDb Sıralamaları",
+    short_name: "FilmRehberi",
     description:
       "25.000+ film arşivi, fragmanlar, spoiler korumalı Türkçe yorumlar ve akıllı film tavsiyeleri.",
     start_url: "/",

@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: guide.subtitle,
     alternates: { canonical },
     openGraph: {
-      title: `${guide.title} | SineKeşif`,
+      title: `${guide.title} | FilmRehberi`,
       description: guide.subtitle,
       type: "article",
       url: canonical,

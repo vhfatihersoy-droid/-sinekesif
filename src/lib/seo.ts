@@ -27,8 +27,8 @@ export function buildWebsiteJsonLd(): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "SineKeşif",
-    alternateName: "SineKeşif Film Keşif ve Tavsiye Platformu",
+    name: "FilmRehberi",
+    alternateName: "FilmRehberi — Film Önerileri, Fragmanlar ve IMDb Sıralamaları",
     url: siteUrl,
     inLanguage: "tr-TR",
     potentialAction: {
@@ -174,7 +174,7 @@ export function buildPersonJsonLd(
     name: person.name,
     jobTitle: person.roles.join(" / "),
     ...(person.profileUrl ? { image: person.profileUrl } : {}),
-    description: `${person.name} filmografisi: SineKeşif arşivinde ${person.totalMovies} film, ortalama IMDb ${person.avgImdb.toFixed(1)}.`,
+    description: `${person.name} filmografisi: FilmRehberi arşivinde ${person.totalMovies} film, ortalama IMDb ${person.avgImdb.toFixed(1)}.`,
   };
 }
 
@@ -201,7 +201,7 @@ export function buildArticleJsonLd(
     },
     publisher: {
       "@type": "Organization",
-      name: "SineKeşif",
+      name: "FilmRehberi",
       url: siteUrl,
     },
   };

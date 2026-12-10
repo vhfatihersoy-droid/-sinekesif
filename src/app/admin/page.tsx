@@ -310,7 +310,7 @@ export default function AdminPage() {
             Yönetim &amp; Otomatik Veri Merkezi
           </span>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white">
-            SineKeşif Yönetim Paneli
+            FilmRehberi Yönetim Paneli
           </h1>
         </div>
         <button

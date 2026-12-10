@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: col.description,
     alternates: { canonical },
     openGraph: {
-      title: `${col.title} | SineKeşif`,
+      title: `${col.title} | FilmRehberi`,
       description: col.description,
       url: canonical,
       type: "website",

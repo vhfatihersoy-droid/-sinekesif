@@ -608,7 +608,7 @@ export async function recommendForWizard(
     if (movie.communityRating >= 8.0 && movie.commentCount >= 3) {
       score += 5;
       reasons.push(
-        `SineKeşif topluluğundan ${movie.communityRating.toFixed(1)}/10 puan aldı`
+        `FilmRehberi topluluğundan ${movie.communityRating.toFixed(1)}/10 puan aldı`
       );
     }
 

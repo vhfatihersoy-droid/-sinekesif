@@ -32,7 +32,7 @@ export default function KayitPage() {
         return;
       }
       await refreshSession();
-      showToast("SineKeşif'e hoş geldin!", "success");
+      showToast("FilmRehberi'ne hoş geldin!", "success");
       router.push("/");
       router.refresh();
     } finally {

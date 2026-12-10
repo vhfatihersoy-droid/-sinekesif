@@ -13,7 +13,7 @@ export default async function MovieOpenGraphImage({
   const movieId = parseInt(id, 10);
   const movie = Number.isFinite(movieId) ? await getMovieById(movieId) : null;
 
-  const title = movie?.title ?? "SineKeşif Film Rehberi";
+  const title = movie?.title ?? "FilmRehberi — Sinema & Fragman";
   const year = movie?.releaseYear ?? 2026;
   const imdb = movie ? movie.imdbRating.toFixed(1) : "8.5";
   const community =
@@ -54,15 +54,15 @@ export default async function MovieOpenGraphImage({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: 26,
+                fontSize: 22,
                 fontWeight: 900,
               }}
             >
-              S
+              FR
             </div>
             <div style={{ display: "flex", fontSize: 28, fontWeight: 800 }}>
-              <span>Sine</span>
-              <span style={{ color: "#FBBF24" }}>Keşif</span>
+              <span>Film</span>
+              <span style={{ color: "#FBBF24" }}>Rehberi</span>
             </div>
           </div>
 
