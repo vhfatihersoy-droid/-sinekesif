@@ -20,6 +20,7 @@ import { formatRelativeDate } from "@/lib/utils";
 interface CommentSectionProps {
   movieId: number;
   initialComments: CommentDTO[];
+  mediaType?: "movie" | "series";
 }
 
 type CommentSort = "helpful" | "newest" | "highest" | "lowest";
@@ -27,7 +28,9 @@ type CommentSort = "helpful" | "newest" | "highest" | "lowest";
 export function CommentSection({
   movieId,
   initialComments,
+  mediaType = "movie",
 }: CommentSectionProps) {
+  const isSeries = mediaType === "series";
   const { user, showToast } = useApp();
   const [comments, setComments] = useState<CommentDTO[]>(initialComments);
   const [sort, setSort] = useState<CommentSort>("helpful");
@@ -353,7 +356,11 @@ export function CommentSection({
             rows={3}
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Bu film hakkında ne düşünüyorsun? Oyunculuk, kurgu, final..."
+            placeholder={
+              isSeries
+                ? "Bu dizi hakkında ne düşünüyorsun? Sezon temposu, oyunculuk, final..."
+                : "Bu film hakkında ne düşünüyorsun? Oyunculuk, kurgu, final..."
+            }
             className="w-full rounded-xl border border-white/10 bg-[#121218] p-3.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none"
           />
 
@@ -383,7 +390,9 @@ export function CommentSection({
         <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-white/10 bg-zinc-950/60 p-5 sm:flex-row">
           <div>
             <p className="text-sm font-semibold text-white">
-              Fikrini paylaşmak ve filme puan vermek ister misin?
+              {isSeries
+                ? "Fikrini paylaşmak ve diziye puan vermek ister misin?"
+                : "Fikrini paylaşmak ve filme puan vermek ister misin?"}
             </p>
             <p className="text-xs text-zinc-400">
               Ücretsiz hesabınla yorum yazabilir, spoiler etiketleyebilir ve faydalı yorumları oylayabilirsin.

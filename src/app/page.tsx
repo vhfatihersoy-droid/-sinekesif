@@ -171,7 +171,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       take: 3,
       include: {
         user: { select: { username: true } },
-        movie: { select: { id: true, title: true, releaseYear: true } },
+        movie: { select: { id: true, title: true, releaseYear: true, mediaType: true } },
       },
     }),
     prisma.movieCache.count(),
@@ -224,6 +224,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const recentReviews = recentReviewRows.map((r) => ({
     id: r.id,
     movieId: r.movie.id,
+    mediaType: r.movie.mediaType,
     movieTitle: r.movie.title,
     movieYear: r.movie.releaseYear,
     username: r.user.username,

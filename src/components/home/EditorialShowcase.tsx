@@ -22,6 +22,7 @@ import { formatRelativeDate, formatRuntime } from "@/lib/utils";
 export interface CommunityReviewSnippet {
   id: string;
   movieId: number;
+  mediaType?: string;
   movieTitle: string;
   movieYear: number;
   username: string;
@@ -291,7 +292,11 @@ export function EditorialShowcase({
                 <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <Link
-                      href={`/film/${rev.movieId}#yorumlar`}
+                      href={`${
+                        rev.mediaType === "SERIES" || rev.mediaType === "MINI_SERIES"
+                          ? "/dizi/"
+                          : "/film/"
+                      }${rev.movieId}#yorumlar`}
                       className="text-sm font-extrabold text-white transition hover:text-amber-400 line-clamp-1"
                     >
                       {rev.movieTitle}{" "}

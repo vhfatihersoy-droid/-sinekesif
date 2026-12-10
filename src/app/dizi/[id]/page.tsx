@@ -508,7 +508,11 @@ export default async function SeriesDetailPage({ params }: PageProps) {
       </div>
 
       {/* Yorumlar */}
-      <CommentSection movieId={series.id} initialComments={initialComments} />
+      <CommentSection
+        movieId={series.id}
+        initialComments={initialComments}
+        mediaType="series"
+      />
 
       {/* Yaratıcının / Yönetmenin Diğer Yapımları */}
       {creatorWorks.length > 0 && (

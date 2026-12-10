@@ -13,6 +13,7 @@ import {
   ArrowRight,
   MessageSquare,
   Users,
+  ThumbsUp,
 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { mapCacheToDTO, queryMovies } from "@/lib/services/movie-service";
@@ -100,6 +101,7 @@ export default async function DizilerPage({ searchParams }: DizilerPageProps) {
     endedMiniCount,
     seriesCommentsCount,
     castSeriesCount,
+    featuredSeriesReviews,
   ] = await Promise.all([
     queryMovies({
       mediaType: "ALL_SERIES",
@@ -216,7 +218,34 @@ export default async function DizilerPage({ searchParams }: DizilerPageProps) {
         castJson: { not: "[]" },
       },
     }),
+    prisma.comment.findMany({
+      where: {
+        parentId: null,
+        isHidden: false,
+        isSpoiler: false,
+        rating: { gte: 8 },
+        movie: {
+          mediaType: { in: ["SERIES", "MINI_SERIES"] },
+          posterUrl: { not: "" },
+        },
+      },
+      orderBy: [{ upvotesCount: "desc" }, { createdAt: "desc" }],
+      take: 12,
+      include: {
+        user: { select: { username: true } },
+        movie: { select: { id: true, title: true, releaseYear: true } },
+      },
+    }),
   ]);
+
+  const seenReviewSeries = new Set<number>();
+  const topSeriesReviews = featuredSeriesReviews
+    .filter((r) => {
+      if (seenReviewSeries.has(r.movie.id)) return false;
+      seenReviewSeries.add(r.movie.id);
+      return true;
+    })
+    .slice(0, 3);
 
   const turkishSeries = turkishRows.map(mapCacheToDTO);
   const coverMap = new Map(guideCoverRows.map((r) => [r.id, r]));
@@ -528,6 +557,66 @@ export default async function DizilerPage({ searchParams }: DizilerPageProps) {
         href="/diziler?status=mini_ended&sort=imdb_desc#dizi-kesfet"
         icon="flame"
       />
+
+      {/* Topluluktan Öne Çıkan Dizi İncelemeleri */}
+      {topSeriesReviews.length > 0 && (
+        <section className="space-y-4">
+          <div>
+            <h2 className="flex items-center gap-2 font-display text-xl font-extrabold tracking-tight text-white">
+              <MessageSquare className="h-5 w-5 text-emerald-400" />
+              Topluluktan Öne Çıkan Dizi İncelemeleri
+            </h2>
+            <p className="text-xs text-zinc-400">
+              FilmRehberi üyelerinin en çok beğenilen spoiler korumalı dizi yorumları.
+            </p>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            {topSeriesReviews.map((rev) => (
+              <div
+                key={rev.id}
+                className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#121218] p-5 space-y-3"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <Link
+                      href={`/dizi/${rev.movie.id}#yorumlar`}
+                      className="text-sm font-extrabold text-white transition hover:text-amber-400 line-clamp-1"
+                    >
+                      {rev.movie.title}{" "}
+                      <span className="font-normal text-zinc-500">
+                        ({rev.movie.releaseYear})
+                      </span>
+                    </Link>
+                    {rev.rating !== null && (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#F5C518]/15 px-2 py-0.5 text-xs font-extrabold text-[#F5C518]">
+                        <Star className="h-3 w-3 fill-[#F5C518]" />
+                        {rev.rating}/10
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs leading-relaxed text-zinc-300 line-clamp-3">
+                    &ldquo;{rev.content}&rdquo;
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-white/10 pt-3 text-[11px] text-zinc-400">
+                  <Link
+                    href={`/profil/${encodeURIComponent(rev.user.username)}`}
+                    className="font-semibold text-zinc-200 hover:text-amber-400"
+                  >
+                    @{rev.user.username}
+                  </Link>
+                  <span className="inline-flex items-center gap-1 text-zinc-400">
+                    <ThumbsUp className="h-3 w-3 text-emerald-400" />
+                    {rev.upvotesCount} faydalı
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* IMDb Zirvesindeki İlk 10 Dizi */}
       <TopImdbRow
