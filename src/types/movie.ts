@@ -12,7 +12,7 @@ export interface TrailerItem {
 }
 
 export type MediaType = "MOVIE" | "SERIES" | "MINI_SERIES";
-export type SeriesStatus = "all" | "ongoing" | "ended" | "mini";
+export type SeriesStatus = "all" | "ongoing" | "ended" | "mini" | "mini_ended";
 
 export interface MovieDTO {
   id: number; // TMDB / IMDb offset ID

@@ -52,7 +52,13 @@ export async function GET(request: Request) {
             : "MOVIE";
 
     const rawStatus = (searchParams.get("status") ?? "all") as SeriesStatus;
-    const seriesStatus: SeriesStatus = ["all", "ongoing", "ended", "mini"].includes(rawStatus)
+    const seriesStatus: SeriesStatus = [
+      "all",
+      "ongoing",
+      "ended",
+      "mini",
+      "mini_ended",
+    ].includes(rawStatus)
       ? rawStatus
       : "all";
 

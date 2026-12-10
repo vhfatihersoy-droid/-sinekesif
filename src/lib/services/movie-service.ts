@@ -208,6 +208,8 @@ export async function queryMovies(params: ExtendedMovieQueryParams): Promise<{
     andClauses.push({ endYear: { not: null } });
   } else if (params.seriesStatus === "mini") {
     andClauses.push({ mediaType: "MINI_SERIES" });
+  } else if (params.seriesStatus === "mini_ended") {
+    andClauses.push({ mediaType: "MINI_SERIES", endYear: { not: null } });
   }
 
   if (params.minImdb && params.minImdb > 0) {

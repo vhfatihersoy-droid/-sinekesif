@@ -51,6 +51,7 @@ const STATUS_OPTIONS: { id: SeriesStatus; label: string }[] = [
   { id: "ongoing", label: "Devam Ediyor" },
   { id: "ended", label: "Final Yaptı" },
   { id: "mini", label: "Mini Diziler" },
+  { id: "mini_ended", label: "Final Yapmış Mini Diziler" },
 ];
 
 interface SeriesExplorerProps {

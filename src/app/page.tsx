@@ -106,6 +106,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     topImdbResult,
     trending2026Result,
     communityTopResult,
+    endedMiniSeriesResult,
     editorialRows,
     recentReviewRows,
     totalArchiveCount,
@@ -150,6 +151,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     queryMovies({
       sort: "community_desc",
       minVotes: 15000,
+      limit: 12,
+      onlyWithPoster: true,
+    }),
+    queryMovies({
+      mediaType: "MINI_SERIES",
+      seriesStatus: "mini_ended",
+      sort: "imdb_desc",
+      minVotes: 10000,
       limit: 12,
       onlyWithPoster: true,
     }),
@@ -277,6 +286,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         movies={communityTopResult.items}
         href="/?sort=community_desc#kesfet"
         icon="sparkles"
+      />
+
+      {/* Final Yapmış Mini Diziler Vitrini */}
+      <HorizontalMovieRail
+        title="Final Yapmış Mini Diziler"
+        subtitle="Yarım kalma derdi olmadan tek sezonda başlayıp biten yüksek puanlı mini diziler"
+        movies={endedMiniSeriesResult.items}
+        href="/diziler?status=mini_ended&sort=imdb_desc#dizi-kesfet"
+        icon="flame"
       />
 
       {/* Tek Tıkla Şansımı Dene Sürpriz Film Kartı */}

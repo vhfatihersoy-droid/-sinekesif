@@ -54,6 +54,7 @@ export default async function DizilerPage({ searchParams }: DizilerPageProps) {
     initialResult,
     heroPool,
     trendingRecent,
+    endedMiniRecent,
     miniSeriesRail,
     top10Series,
     totalSeriesCount,
@@ -91,8 +92,17 @@ export default async function DizilerPage({ searchParams }: DizilerPageProps) {
     }),
     queryMovies({
       mediaType: "MINI_SERIES",
+      seriesStatus: "mini_ended",
       sort: "imdb_desc",
-      minVotes: 15000,
+      minVotes: 8000,
+      limit: 12,
+      onlyWithPoster: true,
+    }),
+    queryMovies({
+      mediaType: "MINI_SERIES",
+      seriesStatus: "mini_ended",
+      sort: "imdb_desc",
+      minVotes: 25000,
       limit: 12,
       onlyWithPoster: true,
       prioritizeNewest: false,
@@ -135,8 +145,8 @@ export default async function DizilerPage({ searchParams }: DizilerPageProps) {
       tone: "text-[#F5C518] border-[#F5C518]/30 bg-[#F5C518]/10 hover:bg-[#F5C518]/20",
     },
     {
-      label: "Mini Diziler",
-      href: "/diziler?status=mini&sort=imdb_desc#dizi-kesfet",
+      label: "Final Yapmış Mini Diziler",
+      href: "/diziler?status=mini_ended&sort=imdb_desc#dizi-kesfet",
       icon: Layers,
       tone: "text-indigo-300 border-indigo-400/35 bg-indigo-500/15 hover:bg-indigo-500/25",
     },
@@ -211,13 +221,22 @@ export default async function DizilerPage({ searchParams }: DizilerPageProps) {
         icon="flame"
       />
 
-      {/* Bir Hafta Sonunda Bitir (Mini Diziler) */}
+      {/* Final Yapmış Güncel Mini Diziler */}
       <HorizontalMovieRail
-        title="Bir Hafta Sonunda Bitir: Mini Diziler"
-        subtitle="Tek sezonluk, baştan sona eksiksiz başyapıtlar"
-        movies={miniSeriesRail.items}
-        href="/diziler?status=mini&sort=imdb_desc#dizi-kesfet"
+        title="Final Yapmış Mini Diziler (Yeni & Tamamlanmış)"
+        subtitle="Yarım kalma derdi olmadan tek sezonda başlayıp biten en güncel mini diziler"
+        movies={endedMiniRecent.items}
+        href="/diziler?status=mini_ended&sort=imdb_desc#dizi-kesfet"
         icon="sparkles"
+      />
+
+      {/* Bir Hafta Sonunda Bitir: Tüm Zamanların En İyi Final Yapmış Mini Dizileri */}
+      <HorizontalMovieRail
+        title="Tüm Zamanların En İyi Final Yapmış Mini Dizileri"
+        subtitle="Chernobyl'den Kardeşler Takımı'na tek sezonda tarih yazan başyapıtlar"
+        movies={miniSeriesRail.items}
+        href="/diziler?status=mini_ended&sort=imdb_desc#dizi-kesfet"
+        icon="flame"
       />
 
       {/* Gelişmiş Dizi Kataloğu */}
