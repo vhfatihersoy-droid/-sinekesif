@@ -28,24 +28,20 @@ export default async function PersonOpenGraphImage({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 14,
-              background: "linear-gradient(135deg, #E11D48, #F59E0B)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 22,
-              fontWeight: 900,
-            }}
-          >
-            FR
-          </div>
-          <div style={{ display: "flex", fontSize: 28, fontWeight: 800 }}>
+          <svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+            <rect x="2" y="2" width="44" height="44" rx="13" fill="#18121E" stroke="#F59E0B" strokeWidth="2.5" />
+            <rect x="7.5" y="11" width="3" height="5" rx="1.2" fill="#FDE047" fillOpacity="0.6" />
+            <rect x="7.5" y="21.5" width="3" height="5" rx="1.2" fill="#F59E0B" fillOpacity="0.8" />
+            <rect x="7.5" y="32" width="3" height="5" rx="1.2" fill="#F43F5E" fillOpacity="0.7" />
+            <rect x="37.5" y="11" width="3" height="5" rx="1.2" fill="#FDE047" fillOpacity="0.45" />
+            <rect x="37.5" y="21.5" width="3" height="5" rx="1.2" fill="#F59E0B" fillOpacity="0.65" />
+            <rect x="37.5" y="32" width="3" height="5" rx="1.2" fill="#F43F5E" fillOpacity="0.55" />
+            <path d="M19.5 16.4C19.5 15.18 20.84 14.43 21.88 15.07L32.8 21.67C33.8 22.28 33.8 23.72 32.8 24.33L21.88 30.93C20.84 31.57 19.5 30.82 19.5 29.6V16.4Z" fill="#F5C518" />
+            <path d="M34 10.5L35.05 13.45L38 14.5L35.05 15.55L34 18.5L32.95 15.55L30 14.5L32.95 13.45L34 10.5Z" fill="#FEF08A" />
+          </svg>
+          <div style={{ display: "flex", fontSize: 30, fontWeight: 900 }}>
             <span>Film</span>
-            <span style={{ color: "#FBBF24" }}>Rehberi</span>
+            <span style={{ color: "#F5C518" }}>Rehberi</span>
           </div>
         </div>
 

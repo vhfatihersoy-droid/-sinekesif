@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Clapperboard,
   Search,
   Sparkles,
   Bookmark,
@@ -26,6 +25,7 @@ import { useApp } from "@/components/providers/AppProvider";
 import type { MovieDTO } from "@/types/movie";
 import { MoviePoster } from "@/components/movies/MoviePoster";
 import { CommandSearchModal } from "@/components/layout/CommandSearchModal";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { getAvatarGradient } from "@/lib/avatar";
 
 export function Navbar() {
@@ -125,18 +125,8 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09090B]/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 shadow-lg shadow-rose-900/30 transition group-hover:scale-105">
-            <Clapperboard className="h-5 w-5 text-white" />
-          </div>
-          <div className="leading-tight">
-            <span className="text-lg font-extrabold tracking-tight text-white">
-              Film<span className="text-amber-400">Rehberi</span>
-            </span>
-            <p className="hidden text-[10px] font-medium uppercase tracking-widest text-zinc-400 sm:block">
-              Sinema, Fragman &amp; Puan
-            </p>
-          </div>
+        <Link href="/" className="shrink-0" aria-label="FilmRehberi Ana Sayfa">
+          <BrandLogo variant="full" />
         </Link>
 
         {/* Anlık Arama Çubuğu */}
