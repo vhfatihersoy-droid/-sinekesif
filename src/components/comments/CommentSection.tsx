@@ -31,6 +31,8 @@ export function CommentSection({
   const { user, showToast } = useApp();
   const [comments, setComments] = useState<CommentDTO[]>(initialComments);
   const [sort, setSort] = useState<CommentSort>("helpful");
+  const [hideSpoilers, setHideSpoilers] = useState(false);
+  const [onlyRated, setOnlyRated] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // Yeni yorum formu state
@@ -271,8 +273,34 @@ export function CommentSection({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <label htmlFor="comment-sort" className="text-xs text-zinc-400">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setHideSpoilers((v) => !v)}
+            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+              hideSpoilers
+                ? "border-amber-400 bg-amber-400/20 text-amber-200"
+                : "border-white/10 bg-zinc-950 text-zinc-300 hover:border-white/25"
+            }`}
+          >
+            <EyeOff className="h-3.5 w-3.5" />
+            Spoiler Gizle
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setOnlyRated((v) => !v)}
+            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+              onlyRated
+                ? "border-[#F5C518] bg-[#F5C518]/20 text-[#F5C518]"
+                : "border-white/10 bg-zinc-950 text-zinc-300 hover:border-white/25"
+            }`}
+          >
+            <Star className="h-3.5 w-3.5" />
+            Sadece Puanlılar
+          </button>
+
+          <label htmlFor="comment-sort" className="text-xs text-zinc-400 ml-1">
             Sırala:
           </label>
           <select
@@ -379,22 +407,39 @@ export function CommentSection({
       )}
 
       {/* Yorum Listesi */}
-      {loading ? (
-        <div className="space-y-3">
-          {[1, 2].map((i) => (
-            <div
-              key={i}
-              className="h-28 rounded-2xl border border-white/10 bg-zinc-900/50 animate-pulse"
-            />
-          ))}
-        </div>
-      ) : comments.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 py-10 text-center text-sm text-zinc-400">
-          Henüz yorum yapılmamış. İlk incelemeyi sen yaz!
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {comments.map((c) => (
+      {(() => {
+        const visibleComments = comments.filter((c) => {
+          if (hideSpoilers && c.isSpoiler) return false;
+          if (onlyRated && c.rating === null) return false;
+          return true;
+        });
+
+        if (loading) {
+          return (
+            <div className="space-y-3">
+              {[1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-28 rounded-2xl border border-white/10 bg-zinc-900/50 animate-pulse"
+                />
+              ))}
+            </div>
+          );
+        }
+
+        if (visibleComments.length === 0) {
+          return (
+            <div className="rounded-2xl border border-dashed border-white/10 py-10 text-center text-sm text-zinc-400">
+              {comments.length > 0
+                ? "Seçili filtreye uyan yorum bulunamadı. Filtreleri kaldırarak tüm yorumları görebilirsin."
+                : "Henüz yorum yapılmamış. İlk incelemeyi sen yaz!"}
+            </div>
+          );
+        }
+
+        return (
+          <div className="space-y-4">
+            {visibleComments.map((c) => (
             <div
               key={c.id}
               className="rounded-2xl border border-white/10 bg-zinc-950/50 p-4 sm:p-5"
@@ -577,8 +622,9 @@ export function CommentSection({
               )}
             </div>
           ))}
-        </div>
-      )}
+          </div>
+        );
+      })()}
     </section>
   );
 }

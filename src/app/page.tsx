@@ -7,6 +7,8 @@ import { EDITORIAL_COLLECTIONS, CINEMA_GUIDES } from "@/lib/collections";
 import { HeroBanner } from "@/components/movies/HeroBanner";
 import { TopImdbRow } from "@/components/movies/TopImdbRow";
 import { HorizontalMovieRail } from "@/components/movies/HorizontalMovieRail";
+import { ForYouRail } from "@/components/home/ForYouRail";
+import { SurpriseMeCard } from "@/components/movies/SurpriseMeCard";
 import { EditorialShowcase } from "@/components/home/EditorialShowcase";
 import { MovieExplorer } from "@/components/movies/MovieExplorer";
 import type { RuntimeBucket, SortOption } from "@/types/movie";
@@ -257,6 +259,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         icon="flame"
       />
 
+      {/* Giriş Yapan Üyeler İçin Kişiselleştirilmiş Öneriler */}
+      <ForYouRail />
+
       {/* Editör Seçkileri, Günün Filmi, Sinema Rehberi & Topluluk İncelemeleri */}
       <EditorialShowcase
         movieOfTheDay={movieOfTheDay}
@@ -273,6 +278,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         href="/?sort=community_desc#kesfet"
         icon="sparkles"
       />
+
+      {/* Tek Tıkla Şansımı Dene Sürpriz Film Kartı */}
+      <SurpriseMeCard />
 
       {/* Gelişmiş Filtreleme & Sıralama Kataloğu */}
       <Suspense

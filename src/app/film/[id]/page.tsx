@@ -22,6 +22,7 @@ import { InlineTrailerPlayer } from "@/components/movies/InlineTrailerPlayer";
 import { RatingBreakdown } from "@/components/movies/RatingBreakdown";
 import { StickyMovieBar } from "@/components/movies/StickyMovieBar";
 import { PosterLightbox } from "@/components/movies/PosterLightbox";
+import { WatchGuideCard } from "@/components/movies/WatchGuideCard";
 import { CommentSection } from "@/components/comments/CommentSection";
 import { MovieCard } from "@/components/movies/MovieCard";
 import {
@@ -464,6 +465,9 @@ export default async function MovieDetailPage({ params }: PageProps) {
               </div>
             )}
           </div>
+
+          {/* İzleme Rehberi & Atmosfer */}
+          <WatchGuideCard movie={movie} />
 
           {/* Oyuncu Kadrosu & Teknik Künye */}
           <div className="rounded-3xl border border-white/10 bg-[#121218] p-5 space-y-3">

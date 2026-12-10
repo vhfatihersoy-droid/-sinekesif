@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Layers,
   BookOpen,
+  Calendar,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import type { MovieDTO } from "@/types/movie";
@@ -99,6 +100,7 @@ export function Navbar() {
 
   const navLinks = [
     { href: "/", label: "Keşfet" },
+    { href: "/yillar", label: "Yıllar", icon: Calendar },
     { href: "/koleksiyonlar", label: "Koleksiyonlar", icon: Layers },
     { href: "/rehber", label: "Rehber", icon: BookOpen },
     { href: "/ne-izlesem", label: "Ne İzlesem?", icon: Sparkles },

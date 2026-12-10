@@ -1,0 +1,51 @@
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "SineKeşif — Film Tavsiyeleri, Fragmanlar ve IMDb Sıralamaları",
+    short_name: "SineKeşif",
+    description:
+      "25.000+ film arşivi, fragmanlar, spoiler korumalı Türkçe yorumlar ve akıllı film tavsiyeleri.",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#09090B",
+    theme_color: "#09090B",
+    lang: "tr",
+    categories: ["entertainment", "movies"],
+    icons: [
+      {
+        src: "/icon",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/apple-icon",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+    shortcuts: [
+      {
+        name: "Bugün Ne İzlesem?",
+        short_name: "Ne İzlesem",
+        url: "/ne-izlesem",
+      },
+      {
+        name: "Yıllara Göre Filmler",
+        short_name: "Yıllar",
+        url: "/yillar",
+      },
+      {
+        name: "Editör Koleksiyonları",
+        short_name: "Koleksiyonlar",
+        url: "/koleksiyonlar",
+      },
+      {
+        name: "Listelerim",
+        short_name: "Listeler",
+        url: "/listelerim",
+      },
+    ],
+  };
+}

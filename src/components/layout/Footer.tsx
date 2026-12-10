@@ -16,6 +16,9 @@ export function Footer() {
           <Link href="/" className="hover:text-white transition">
             Keşfet
           </Link>
+          <Link href="/yillar" className="hover:text-white transition">
+            Yıllar
+          </Link>
           <Link href="/koleksiyonlar" className="hover:text-white transition">
             Koleksiyonlar
           </Link>

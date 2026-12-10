@@ -7,6 +7,8 @@ import { useApp } from "@/components/providers/AppProvider";
 import type { ListType, MovieDTO } from "@/types/movie";
 import { MovieCard } from "@/components/movies/MovieCard";
 import { ShareProfileButton } from "@/components/profile/ShareProfileButton";
+import { CinemaStatsCard } from "@/components/profile/CinemaStatsCard";
+import { CustomListsManager } from "@/components/lists/CustomListsManager";
 
 interface ListEntry {
   listType: ListType;
@@ -164,6 +166,17 @@ export default function ListelerimPage() {
           ))}
         </div>
       )}
+
+      {/* Kişisel Sinema Karnesi & Zevk Analizi */}
+      {!loading && entries.length > 0 && (
+        <CinemaStatsCard
+          movies={entries.map((e) => e.movie)}
+          title="Kişisel Sinema Karnen & Zevk Analizin"
+        />
+      )}
+
+      {/* Özel Paylaşılabilir Listeler */}
+      <CustomListsManager />
     </div>
   );
 }

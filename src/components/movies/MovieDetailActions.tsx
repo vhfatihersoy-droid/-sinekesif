@@ -18,13 +18,21 @@ export function MovieDetailActions({ movie }: { movie: MovieDTO }) {
 
   const handleShare = async () => {
     const url = `${window.location.origin}/film/${movie.id}`;
+    const shareText = `${movie.title} (${movie.releaseYear}) — IMDb ${movie.imdbRating.toFixed(1)}`;
     try {
-      await navigator.clipboard.writeText(
-        `${movie.title} (${movie.releaseYear}) — IMDb ${movie.imdbRating.toFixed(1)} | ${url}`
-      );
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        await navigator.share({ title: `${movie.title} | SineKeşif`, text: shareText, url });
+        return;
+      }
+      await navigator.clipboard.writeText(`${shareText} | ${url}`);
       showToast("Film bağlantısı panoya kopyalandı!", "success");
     } catch {
-      showToast(url, "info");
+      try {
+        await navigator.clipboard.writeText(`${shareText} | ${url}`);
+        showToast("Film bağlantısı panoya kopyalandı!", "success");
+      } catch {
+        showToast(url, "info");
+      }
     }
   };
 

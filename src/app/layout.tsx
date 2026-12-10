@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/components/providers/AppProvider";
@@ -23,8 +23,19 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 const siteUrl = getSiteUrl();
 
+export const viewport: Viewport = {
+  themeColor: "#09090B",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "SineKeşif",
+  },
   title: {
     default: "SineKeşif — Film Tavsiyeleri, Fragmanlar ve IMDb Sıralamaları",
     template: "%s | SineKeşif",

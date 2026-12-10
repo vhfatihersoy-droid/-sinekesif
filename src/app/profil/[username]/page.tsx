@@ -15,6 +15,7 @@ import { prisma } from "@/lib/db";
 import { mapCacheToDTO } from "@/lib/services/movie-service";
 import { MovieCard } from "@/components/movies/MovieCard";
 import { ShareProfileButton } from "@/components/profile/ShareProfileButton";
+import { CinemaStatsCard } from "@/components/profile/CinemaStatsCard";
 import { formatRelativeDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -46,6 +47,13 @@ export default async function UserProfilePage({ params }: PageProps) {
       movieLists: {
         include: { movie: true },
         orderBy: { createdAt: "desc" },
+      },
+      customLists: {
+        where: { isPublic: true },
+        orderBy: { createdAt: "desc" },
+        include: {
+          _count: { select: { items: true } },
+        },
       },
       comments: {
         where: { isHidden: false, parentId: null },
@@ -143,6 +151,43 @@ export default async function UserProfilePage({ params }: PageProps) {
           </div>
         </div>
       </section>
+
+      {/* Sinema Karnesi & Zevk Analizi */}
+      <CinemaStatsCard
+        movies={user.movieLists.map((l) => mapCacheToDTO(l.movie))}
+        title={`@${user.username} Sinema Karnesi`}
+      />
+
+      {/* Paylaşılan Özel Listeleri */}
+      {user.customLists.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="flex items-center gap-2 text-xl font-extrabold text-white">
+            <Bookmark className="h-5 w-5 text-rose-500" />
+            Hazırladığı Özel Listeler ({user.customLists.length})
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {user.customLists.map((cl) => (
+              <Link
+                key={cl.id}
+                href={`/liste/${cl.slug}`}
+                className="rounded-2xl border border-white/10 bg-[#121218] p-5 transition hover:border-amber-400/45 hover:-translate-y-0.5"
+              >
+                <p className="font-display text-base font-extrabold text-white">
+                  {cl.title}
+                </p>
+                {cl.description && (
+                  <p className="mt-1 line-clamp-2 text-xs text-zinc-400">
+                    {cl.description}
+                  </p>
+                )}
+                <p className="mt-3 text-[11px] font-semibold text-amber-400">
+                  {cl._count.items} film →
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Favori Filmleri */}
       {favorites.length > 0 && (
