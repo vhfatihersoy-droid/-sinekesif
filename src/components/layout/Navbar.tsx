@@ -143,7 +143,7 @@ export function Navbar() {
                 setDropdownOpen(true);
               }}
               onFocus={() => results.length > 0 && setDropdownOpen(true)}
-              placeholder="Film, yönetmen veya oyuncu ara..."
+              placeholder="Film, dizi, yönetmen veya oyuncu ara..."
               className="w-full rounded-xl border border-white/10 bg-[#121218] py-2 pl-10 pr-16 text-sm text-zinc-100 placeholder:text-zinc-500 transition focus:border-amber-400/60 focus:outline-none focus:ring-2 focus:ring-amber-400/20"
             />
             {query ? (
@@ -400,7 +400,7 @@ export function Navbar() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Film, yönetmen veya oyuncu ara..."
+              placeholder="Film, dizi, yönetmen veya oyuncu ara..."
               className="w-full rounded-xl border border-white/10 bg-[#121218] py-2 pl-9 pr-4 text-sm text-zinc-100"
             />
           </form>

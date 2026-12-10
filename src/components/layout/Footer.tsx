@@ -11,7 +11,7 @@ export function Footer() {
             <BrandLogo variant="compact" />
           </Link>
           <span className="text-zinc-600">•</span>
-          <span>Sinema severler için akıllı film keşif platformu</span>
+          <span>Film ve dizi severler için akıllı keşif platformu</span>
         </div>
         <div className="flex flex-wrap items-center gap-5 text-xs">
           <Link href="/" className="hover:text-white transition">
@@ -27,7 +27,7 @@ export function Footer() {
             Koleksiyonlar
           </Link>
           <Link href="/rehber" className="hover:text-white transition">
-            Sinema Rehberi
+            Film &amp; Dizi Rehberi
           </Link>
           <Link href="/ne-izlesem" className="hover:text-white transition">
             Ne İzlesem?

@@ -37,18 +37,18 @@ export const metadata: Metadata = {
     title: "FilmRehberi",
   },
   title: {
-    default: "FilmRehberi — Film Önerileri, Fragmanlar ve IMDb Sıralamaları",
+    default: "FilmRehberi — Film ve Dizi Önerileri, Fragmanlar ve IMDb Sıralamaları",
     template: "%s | FilmRehberi",
   },
   description:
-    "IMDb puanına göre film sıralayın, fragman izleyin, spoiler korumalı Türkçe yorumları okuyun ve ruh halinize göre akıllı film önerileri keşfedin.",
+    "IMDb puanına göre film ve dizileri sıralayın, fragman izleyin, spoiler korumalı Türkçe yorumları okuyun ve ruh halinize göre akıllı öneriler keşfedin.",
   alternates: {
     canonical: siteUrl,
   },
   openGraph: {
-    title: "FilmRehberi — Film Önerileri, Fragmanlar ve Sinema Platformu",
+    title: "FilmRehberi — Film & Dizi Keşif Platformu",
     description:
-      "Fragmanlar, IMDb sıralamaları, spoiler korumalı Türkçe yorumlar ve kişiselleştirilmiş film önerileri.",
+      "Film ve dizi arşivi, fragmanlar, IMDb sıralamaları, spoiler korumalı Türkçe yorumlar ve kişiselleştirilmiş izleme önerileri.",
     locale: "tr_TR",
     type: "website",
     url: siteUrl,

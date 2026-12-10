@@ -124,6 +124,9 @@ export function BrandLogo({ variant = "full" }: BrandLogoProps) {
             Rehberi
           </span>
         </span>
+        <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-zinc-300">
+          Film &amp; Dizi
+        </span>
       </span>
     );
   }
@@ -144,8 +147,8 @@ export function BrandLogo({ variant = "full" }: BrandLogoProps) {
             Rehberi
           </span>
         </span>
-        <span className="mt-1 hidden items-center gap-1 text-[9.5px] font-bold uppercase tracking-[0.18em] text-zinc-400 sm:flex">
-          <span>Sinema</span>
+        <span className="mt-1 hidden items-center gap-1 text-[9.5px] font-bold uppercase tracking-[0.16em] text-zinc-400 sm:flex">
+          <span className="text-zinc-200">Film &amp; Dizi</span>
           <span className="text-rose-500">•</span>
           <span>Fragman</span>
           <span className="text-amber-400">•</span>

@@ -28,7 +28,7 @@ export function buildWebsiteJsonLd(): Record<string, unknown> {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "FilmRehberi",
-    alternateName: "FilmRehberi — Film Önerileri, Fragmanlar ve IMDb Sıralamaları",
+    alternateName: "FilmRehberi — Film ve Dizi Önerileri, Fragmanlar ve IMDb Sıralamaları",
     url: siteUrl,
     inLanguage: "tr-TR",
     potentialAction: {

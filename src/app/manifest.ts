@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "FilmRehberi — Film Önerileri, Fragmanlar ve IMDb Sıralamaları",
+    name: "FilmRehberi — Film ve Dizi Önerileri, Fragmanlar ve IMDb Sıralamaları",
     short_name: "FilmRehberi",
     description:
-      "25.000+ film arşivi, fragmanlar, spoiler korumalı Türkçe yorumlar ve akıllı film tavsiyeleri.",
+      "25.000+ film ve 1.200+ dizi arşivi, fragmanlar, spoiler korumalı Türkçe yorumlar ve akıllı izleme tavsiyeleri.",
     start_url: "/",
     display: "standalone",
     background_color: "#09090B",

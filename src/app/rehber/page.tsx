@@ -9,9 +9,9 @@ import { MoviePoster } from "@/components/movies/MoviePoster";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Sinema Rehberi & Editör Yazıları",
+  title: "Film & Dizi Rehberi — Editör Yazıları ve Dosyalar",
   description:
-    "Yönetmen dosyaları, tür incelemeleri ve film öneri rehberleri.",
+    "Yönetmen dosyaları, mini dizi seçkileri, tür incelemeleri ve film-dizi öneri rehberleri.",
 };
 
 export default async function RehberPage() {
@@ -27,14 +27,14 @@ export default async function RehberPage() {
       <div className="max-w-3xl space-y-3">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/35 bg-rose-500/15 px-3.5 py-1 text-xs font-bold text-rose-300">
           <BookOpen className="h-3.5 w-3.5" />
-          Sinema Dergisi &amp; Rehber
+          Film &amp; Dizi Dergisi
         </span>
         <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-          Sinema Rehberi ve Analizler
+          Film &amp; Dizi Rehberi ve Analizler
         </h1>
         <p className="text-sm text-zinc-400 sm:text-base">
-          Yönetmen dosyaları, akım incelemeleri ve tür rehberleriyle izlediğin
-          filmleri daha derinlemesine keşfet.
+          Yönetmen dosyaları, mini dizi incelemeleri ve tür rehberleriyle izlediğin
+          film ve dizileri daha derinlemesine keşfet.
         </p>
       </div>
 
